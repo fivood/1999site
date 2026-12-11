@@ -106,7 +106,7 @@ function drawerHtml(entries, root) {
   return `<div class="ofc-bar"><button type="button" class="ofc-open" data-ofc="${root}${encodeURI(entries[0].url)}">原文对照 · ${entries.length} 篇</button></div>`
     + `<aside class="ofc-drawer" id="ofcDrawer" hidden><div class="ofc-head"><span>官方原文</span>`
     + `<button type="button" class="ofc-list-toggle" aria-label="篇目">☰</button><button type="button" class="ofc-close" aria-label="关闭">✕</button></div>`
-    + `<div class="ofc-body"><nav class="ofc-list">${list}</nav><iframe class="ofc-frame" title="官方原文" loading="lazy"></iframe></div></aside>`;
+    + `<div class="ofc-body"><nav class="ofc-list">${list}</nav><iframe class="ofc-frame" title="官方原文"></iframe></div></aside>`;
 }
 
 function linkCodes(html, entries, root, sections = false) {

@@ -709,7 +709,18 @@
       var fr = dr.querySelector('.ofc-frame');
       function open(url) {
         dr.hidden = false; document.body.classList.add('ofc-on');
-        if (fr.getAttribute('src') !== url) fr.setAttribute('src', url);
+        if (fr.getAttribute('src') !== url) {
+          fr.setAttribute('src', url);
+          /* /official/ 受 Cloudflare Access 保护：未登录时登录页不能嵌进 iframe，改为提示去新标签页登录 */
+          fetch(url, { method: 'HEAD', redirect: 'manual', credentials: 'same-origin' }).then(function (r) {
+            var n = dr.querySelector('.ofc-login');
+            if (r.type === 'opaqueredirect' || r.status === 401 || r.status === 403) {
+              if (!n) { n = document.createElement('div'); n.className = 'ofc-login'; fr.parentNode.insertBefore(n, fr); }
+              n.innerHTML = '官方原文需要登录。<a target="_blank" rel="noopener" href="' + url + '">在新标签页登录</a>，完成后<a href="#" class="ofc-retry">重新载入</a>。';
+              n.querySelector('.ofc-retry').onclick = function (e) { e.preventDefault(); fr.removeAttribute('src'); n.remove(); open(url); };
+            } else if (n) n.remove();
+          }).catch(function () {});
+        }
         dr.querySelectorAll('.ofc-item').forEach(function (b) { b.classList.toggle('act', b.dataset.ofc === url); });
       }
       function close() { dr.hidden = true; document.body.classList.remove('ofc-on'); }

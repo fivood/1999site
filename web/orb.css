@@ -509,3 +509,7 @@ body.ofc-on .content { padding-right: calc(min(46vw, 760px) + 24px); }
 .px-embed .page-footer, .px-embed #lb { display: none !important; }
 .px-embed .layout { padding-top: 0 !important; }
 .px-embed .content, .px-embed body.px-shut .content { margin-left: 0 !important; padding: 14px 18px 40px !important; }
+.ofc-login { position: absolute; inset: 0; z-index: 1; padding: 24px; background: var(--bg); color: var(--text); line-height: 1.8; }
+.ofc-login a { color: var(--gold); }
+.ofc-body { position: relative; }
+.ofc-drawer.list-open .ofc-login { left: 190px; }
