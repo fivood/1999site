@@ -929,24 +929,48 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
 }
 .np-hl-main {
   display: flex;
-  gap: 22px;
+  gap: 26px;
   align-items: flex-start;
 }
-.np-hl-img-wrap { flex-shrink: 0; display: flex; }
+.np-hl-img-wrap {
+  margin: 0;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  width: 350px;
+}
+.np-hl-img-wrap.kind-poster,
+.np-hl-img-wrap.kind-cutout {
+  width: 224px;
+}
 .np-hl-img {
-  width: 170px;
-  height: 240px;
+  width: 100%;
+  height: 248px;
   object-fit: cover;
-  object-position: top center;
+  object-position: center 22%;
   background: #faf5ea;
-  padding: 4px;
+  padding: 5px;
   border: 1px solid #c6b698;
-  box-shadow: 0 3px 10px rgba(48, 32, 16, 0.14);
+  box-shadow: 0 4px 12px rgba(48, 32, 16, 0.16);
   display: block;
   cursor: zoom-in;
   transition: opacity 0.15s, transform 0.2s;
 }
+.np-hl-img-wrap.kind-poster .np-hl-img { height: 280px; object-position: top center; }
+.np-hl-img-wrap.kind-cutout .np-hl-img {
+  height: 268px;
+  object-fit: contain;
+  background: radial-gradient(ellipse at 50% 62%, #faf4e6 0%, #e5d8be 100%);
+}
 .np-hl-img:hover { opacity: 0.92; transform: translateY(-1px); }
+.np-hl-img-wrap figcaption {
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: 7px;
+  letter-spacing: 1px;
+}
 
 .np-kicker {
   font-family: var(--font-serif);
@@ -1092,6 +1116,14 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
   min-width: 0;
   display: flex;
   flex-direction: column;
+}
+.np-story-kicker {
+  font-family: var(--font-serif);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--terracotta);
+  margin-bottom: 4px;
 }
 .np-story h3 {
   font-family: var(--font-serif);
@@ -1259,7 +1291,106 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
   cursor: zoom-in;
 }
 
-/* === 角色画廊 === */
+/* === 角色双栏档案开页（左：基础信息与亲笔签名 / 右：单图聚焦展示台） === */
+.char-dossier {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.95fr);
+  gap: 30px;
+  align-items: start;
+  margin: 18px 0 34px;
+}
+.char-dossier.char-dossier-solo {
+  grid-template-columns: minmax(0, 500px);
+  justify-content: center;
+}
+.dossier-info > h2:first-child { margin-top: 0; }
+.dossier-stage {
+  background: transparent;
+  border: 0 solid transparent;
+  border-image-source: url("ui/letter-box.png");
+  border-image-slice: 68 88 68 88 fill;
+  border-image-width: 24px 30px;
+  border-image-repeat: stretch round;
+  padding: 20px 34px 18px;
+  filter: drop-shadow(0 5px 14px rgba(56, 38, 18, 0.14));
+}
+.dossier-fig { margin: 0; text-align: center; }
+.dossier-fig img {
+  width: 100%;
+  height: 346px;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  margin: 0 auto;
+  cursor: zoom-in;
+  transition: opacity 0.18s;
+}
+.dossier-fig.kind-splash img,
+.dossier-fig.kind-poster img {
+  height: auto;
+  max-height: 368px;
+  width: auto;
+  max-width: 100%;
+  padding: 4px;
+  background: #faf5ea;
+  border: 1px solid #c6b698;
+  box-shadow: 0 3px 10px rgba(54, 38, 18, 0.12);
+}
+.dossier-fig.kind-cutout img {
+  background: radial-gradient(ellipse at 50% 64%, rgba(255, 252, 244, 0.85) 0%, rgba(226, 213, 188, 0.35) 68%, transparent 100%);
+  padding: 6px 4px 2px;
+}
+.dossier-fig img:hover { opacity: 0.92; }
+.dossier-fig figcaption {
+  font-family: var(--font-serif);
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 1.5px;
+  margin-top: 9px;
+}
+.dossier-tabs {
+  justify-content: center;
+  margin: 12px 0 0;
+  gap: 6px;
+}
+.dossier-tabs .gallery-tab {
+  padding: 3px 11px;
+  font-size: 12px;
+}
+.dossier-tabs .gallery-tab.active {
+  padding: 4px 22px;
+  border-image-width: 7px 22px;
+}
+.dossier-sig {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-dash);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.dossier-sig-label {
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+}
+.dossier-sig-img {
+  max-height: 62px;
+  max-width: 220px;
+  width: auto;
+  object-fit: contain;
+  cursor: zoom-in;
+  display: block;
+}
+@media (max-width: 900px) {
+  .char-dossier { grid-template-columns: 1fr; gap: 20px; }
+  .dossier-stage { order: -1; padding: 18px 26px 16px; }
+  .dossier-fig img { height: 300px; }
+}
+
+/* === 角色画廊（兼容保留） === */
 .char-gallery {
   margin-bottom: 28px;
   padding-bottom: 24px;
@@ -1815,8 +1946,13 @@ article img, .newspaper img, .char-gallery img, #lbImg { image-rendering: auto; 
   .masthead-sub { font-size: 12px; letter-spacing: 3px; }
   .masthead-meta { font-size: 11px; padding: 5px 4px; }
   .np-headline { padding: 18px 28px; border-image-width: 24px 28px; }
-  .np-hl-main { align-items: flex-start; gap: 14px; }
-  .np-hl-img { width: 116px; min-height: 156px; height: auto; }
+  .np-hl-main { flex-direction: column; gap: 14px; }
+  .np-hl-img-wrap,
+  .np-hl-img-wrap.kind-poster,
+  .np-hl-img-wrap.kind-cutout { width: 100%; }
+  .np-hl-img,
+  .np-hl-img-wrap.kind-poster .np-hl-img,
+  .np-hl-img-wrap.kind-cutout .np-hl-img { height: 220px; }
   .np-grid,
   .newspaper[data-tmpl="1"] .np-grid,
   .newspaper[data-tmpl="2"] .np-grid { grid-template-columns: repeat(2, 1fr); }

@@ -174,96 +174,97 @@ function buildCharGallery(file, root) {
     }
   }
 
-  // ── 构建 HTML ─────────────────────────────────────────────────────
-  const fig = (url, label, figCls, imgCls) =>
-    `<figure class="${figCls}">${imgTag(url, label, imgCls)}<figcaption>${escapeHtml(label)}</figcaption></figure>`;
-
+  // ── 构建单图聚焦档案展示台（.dossier-stage）+ 独立签名块 ──────────
   const allCostumes = [...new Set([...Object.keys(costumeArts), ...Object.keys(costumeItems)])].sort();
-  // 有立绘（立绘版/L2D版）的时装
   const costumePortraitList = allCostumes.filter(n => costumeArts[n]?.portrait || costumeArts[n]?.L2D);
 
-  // ── 辅助：生成独立页卡组（每组独立作用域）────────────────────────
-  const makeTabGroup = (labels, panels) => {
-    let h = '<div class="gallery-tab-group">';
-    h += '<div class="gallery-tabs" role="tablist">';
-    labels.forEach((l, i) =>
-      h += `<button class="gallery-tab${i === 0 ? ' active' : ''}" role="tab">${escapeHtml(l)}</button>`
-    );
-    h += '</div>';
-    panels.forEach((c, i) =>
-      h += `<div class="gallery-panel${i === 0 ? ' active' : ''}">${c}</div>`
-    );
-    h += '</div>';
-    return h;
+  // 按视觉表现力排序：全幅插画(洞悉_立绘) → 档案海报(基础) → 初始立绘 → 洞悉L2D → 其他 → 时装 → 附图
+  const portraitRank = (label) => {
+    if (label === '洞悉_立绘' || label === '洞悉') return 0;
+    if (label === '基础') return 1;
+    if (label === '初始') return 2;
+    if (label === '洞悉_L2D') return 3;
+    return 4;
+  };
+  const prettyLabel = (label) => {
+    if (label === '洞悉_立绘') return '洞悉立绘';
+    if (label === '洞悉_L2D') return '洞悉 L2D';
+    if (label === '基础') return '档案海报';
+    if (label === '初始') return '初始立绘';
+    return label;
+  };
+  const kindOfPortrait = (label) => {
+    if (label === '洞悉_立绘' || label === '洞悉') return 'splash';
+    if (label === '基础') return 'poster';
+    return 'cutout';
   };
 
-  let html = '<div class="char-gallery">';
-
-  // ── 立绘部分 ──────────────────────────────────────────────────────
-  if (costumePortraitList.length > 0) {
-    // 有时装立绘：页卡
-    const portraitPanelHtml = (() => {
-      let p = '';
-      if (portraits.length) {
-        p += '<div class="gallery-section"><div class="portraits-row">';
-        for (const x of portraits) p += fig(x.url, x.label, 'portrait-fig', '');
-        p += '</div></div>';
-      }
-      if (misc.length) {
-        p += '<div class="gallery-section"><div class="gallery-label">附图</div><div class="portraits-row">';
-        for (const m of misc) p += fig(m.url, m.label, 'portrait-fig', '');
-        p += '</div></div>';
-      }
-      return p;
-    })();
-    const costumePanels = costumePortraitList.map(name => {
-      const arts = costumeArts[name] || {};
-      return '<div class="gallery-section costume-section"><div class="costume-layout"><div class="costume-arts">'
-        + (arts.portrait ? fig(arts.portrait.url, '立绘', 'portrait-fig',          '') : '')
-        + (arts.L2D      ? fig(arts.L2D.url,      'L2D',  'costume-art-fig L2D-fig', '') : '')
-        + '</div></div></div>';
-    });
-    // 有签名图则附加一个"签名"页卡
-    const tabLabels = ['立绘', ...costumePortraitList];
-    const tabPanels = [portraitPanelHtml, ...costumePanels];
-    if (signature) {
-      tabLabels.push('签名');
-      tabPanels.push(
-        '<div class="gallery-section signature-section">'
-        + `<figure class="signature-fig">${imgTag(signature.url, signature.label + '_签名', '')}</figure>`
-        + '</div>'
-      );
-    }
-    html += makeTabGroup(tabLabels, tabPanels);
-  } else {
-    // 无时装：若有签名，把 立绘 + 签名 也做成 tab 以保持一致；否则平铺
-    const portraitPanelHtml = (() => {
-      let p = '';
-      if (portraits.length) {
-        p += '<div class="gallery-section"><div class="portraits-row">';
-        for (const x of portraits) p += fig(x.url, x.label, 'portrait-fig', '');
-        p += '</div></div>';
-      }
-      if (misc.length) {
-        p += '<div class="gallery-section"><div class="gallery-label">附图</div><div class="portraits-row">';
-        for (const m of misc) p += fig(m.url, m.label, 'portrait-fig', '');
-        p += '</div></div>';
-      }
-      return p;
-    })();
-    if (signature) {
-      const signaturePanelHtml = '<div class="gallery-section signature-section">'
-        + `<figure class="signature-fig">${imgTag(signature.url, signature.label + '_签名', '')}</figure>`
-        + '</div>';
-      html += makeTabGroup(['立绘', '签名'], [portraitPanelHtml, signaturePanelHtml]);
-    } else {
-      html += portraitPanelHtml;
-    }
+  const slides = [];
+  const sortedPortraits = [...portraits].sort((a, b) => portraitRank(a.label) - portraitRank(b.label));
+  for (const x of sortedPortraits) {
+    slides.push({ url: x.url, label: prettyLabel(x.label), kind: kindOfPortrait(x.label) });
+  }
+  for (const name of costumePortraitList) {
+    const arts = costumeArts[name] || {};
+    if (arts.portrait) slides.push({ url: arts.portrait.url, label: name, kind: 'splash' });
+    if (arts.L2D) slides.push({ url: arts.L2D.url, label: `${name} · L2D`, kind: 'cutout' });
+  }
+  for (const m of misc) {
+    slides.push({ url: m.url, label: m.label, kind: 'poster' });
   }
 
-  html += '</div>'; // .char-gallery
-  // 单品由 injectItemsTabs() 在文章渲染后处理，画廊仅展示立绘
-  return html;
+  let stageHtml = '';
+  if (slides.length > 0) {
+    stageHtml = '<div class="dossier-stage gallery-tab-group">';
+    slides.forEach((s, i) => {
+      stageHtml += `<div class="gallery-panel${i === 0 ? ' active' : ''}">`
+        + `<figure class="dossier-fig kind-${s.kind}">${imgTag(s.url, s.label, '')}`
+        + `<figcaption>${escapeHtml(s.label)}</figcaption></figure></div>`;
+    });
+    if (slides.length > 1) {
+      stageHtml += '<div class="gallery-tabs dossier-tabs" role="tablist">';
+      slides.forEach((s, i) => {
+        stageHtml += `<button class="gallery-tab${i === 0 ? ' active' : ''}" role="tab">${escapeHtml(s.label)}</button>`;
+      });
+      stageHtml += '</div>';
+    }
+    stageHtml += '</div>';
+  }
+
+  const sigHtml = signature
+    ? `<div class="dossier-sig"><span class="dossier-sig-label">受访者签名</span>`
+      + `${imgTag(signature.url, signature.label + '_签名', 'dossier-sig-img')}</div>`
+    : '';
+
+  if (!stageHtml && !sigHtml) return null;
+  return { stageHtml, sigHtml };
+}
+
+/**
+ * 将角色展示台与「基础信息」编排为双栏档案开页（置于 H1 与开篇引语之后）；
+ * 若词条无「基础信息」章节，则优雅嵌入在 H1 与开篇引语之后。
+ */
+function injectCharDossier(contentHtml, galleryData) {
+  if (!galleryData) return contentHtml;
+  const { stageHtml, sigHtml } = galleryData;
+
+  // 匹配 <h2 id="基础信息..."> 到下一个 <h2 之前（或文末）
+  const baseRe = /(<h2[^>]*>\s*基础信息\s*<\/h2>[\s\S]*?)(?=<h2\b|$)/;
+  if (baseRe.test(contentHtml) && stageHtml) {
+    return contentHtml.replace(baseRe, (match) => {
+      return `<section class="char-dossier">`
+        + `<div class="dossier-info">${match}${sigHtml}</div>`
+        + `${stageHtml}</section>`;
+    });
+  }
+
+  // 回退：插在 H1（及紧随的开篇 blockquote）之后，而非压在标题上方
+  const solo = `<section class="char-dossier char-dossier-solo">${stageHtml}${sigHtml}</section>`;
+  const afterHeroRe = /(<h1[^>]*>[\s\S]*?<\/h1>(?:\s*<blockquote>[\s\S]*?<\/blockquote>)?)/;
+  if (afterHeroRe.test(contentHtml)) {
+    return contentHtml.replace(afterHeroRe, `$1\n${solo}`);
+  }
+  return solo + contentHtml;
 }
 
 /**
@@ -818,8 +819,8 @@ function extractSummary(file, maxLen = 220) {
 }
 
 /**
- * 在所有 org 下查找指定角色名的代表立绘 URL。
- * 优先级：{角色名}_初始 → 洞悉 → 基础
+ * 在所有 org 下查找指定角色名的报纸配图（优先全幅背景插画，避免把透明抠图硬塞进报纸照片框）。
+ * 优先级：洞悉_立绘(全幅插画) → 衣着_*_立绘(全幅插画) → 基础(海报) → 初始(立绘回退)
  */
 function findCharPortraitUrl(charName) {
   const liDir = path.join(RAW_DIR, '立绘');
@@ -830,26 +831,27 @@ function findCharPortraitUrl(charName) {
   for (const org of orgs) {
     const srcDir = path.join(liDir, org, charName);
     if (!fs.existsSync(srcDir)) continue;
-    for (const stem of ['初始', '洞悉', '基础']) {
-      for (const ext of ['.png', '.jpg', '.jpeg', '.webp']) {
-        const f = `${charName}_${stem}${ext}`;
-        const src = path.join(srcDir, f);
-        if (fs.existsSync(src)) {
-          const destDir = path.join(DIST_DIR, 'assets', '立绘', org, charName);
-          copyImgIfMissing(src, path.join(destDir, f));
-          return `assets/${encodeUrlPath('立绘', org, charName)}/${encodeURIComponent(f)}`;
-        }
-      }
-    }
+    const files = fs.readdirSync(srcDir).filter(f => IMG_EXTS.test(f));
+    const pick = (fn, kind) => {
+      const f = files.find(fn);
+      if (!f) return null;
+      const destDir = path.join(DIST_DIR, 'assets', '立绘', org, charName);
+      copyImgIfMissing(path.join(srcDir, f), path.join(destDir, f));
+      return { url: `assets/${encodeUrlPath('立绘', org, charName)}/${encodeURIComponent(f)}`, kind };
+    };
+    const res =
+      pick(f => f.replace(IMG_EXTS, '') === `${charName}_洞悉_立绘`, 'splash') ||
+      pick(f => /^衣着_.*_立绘$/.test(f.replace(IMG_EXTS, '')), 'splash') ||
+      pick(f => f.replace(IMG_EXTS, '') === `${charName}_基础`, 'poster') ||
+      pick(f => f.replace(IMG_EXTS, '') === `${charName}_洞悉`, 'splash') ||
+      pick(f => f.replace(IMG_EXTS, '') === `${charName}_初始`, 'cutout');
+    if (res) return res;
   }
   return null;
 }
 
 /**
- * 获取词条代表图 URL（相对于 dist 根目录，用于报纸首页）。
- * - character/npc: 自身立绘
- * - event_summary: featured_chars[0] 的立绘
- * - 其他类型暂无代表图
+ * 获取词条代表图 { url, kind }（相对于 dist 根目录，用于报纸头条版图）。
  */
 function getRepresentativeImage(file) {
   const type = file.meta?.type;
@@ -861,11 +863,15 @@ function getRepresentativeImage(file) {
     return findCharPortraitUrl(charName);
   }
 
-  // 活动概要：优先用 featured_chars 第一个角色的立绘
+  // 活动概要：优先用 featured_chars 第一个拥有全幅插画的角色
   if (type === 'event_summary' && Array.isArray(file.meta.featured_chars)) {
     for (const name of file.meta.featured_chars) {
-      const url = findCharPortraitUrl(name);
-      if (url) return url;
+      const img = findCharPortraitUrl(name);
+      if (img && img.kind === 'splash') return img;
+    }
+    for (const name of file.meta.featured_chars) {
+      const img = findCharPortraitUrl(name);
+      if (img) return img;
     }
   }
 
@@ -891,44 +897,45 @@ function generateNewspaperHome(files) {
   const chars  = shuffled.filter(isChar);
   const others = shuffled.filter(f => !isChar(f));
 
-  // 头条：从有图的池子里取（chars 通常有图，event_summary 现在也可能有图）
+  // 头条：优先从拥有「全幅场景插画 (splash)」的词条池里抽取，作为报纸主版画
+  const withSplash = shuffled.filter(f => imgMap.get(f.slug)?.kind === 'splash');
   const withImg = shuffled.filter(f => imgMap.has(f.slug));
-  const headline = withImg[0] || shuffled[0];
+  const headline = withSplash[0] || withImg[0] || shuffled[0];
 
   // 6 篇要闻：避免角色一统天下——限制最多 2 个角色，至少 4 个其他类型
-  // （考虑头条通常已是角色或事件概要，正文里以多样性优先）
   const headlineIsChar = isChar(headline);
   const remainingChars  = chars.filter(f => f.slug !== headline.slug);
   const remainingOthers = others.filter(f => f.slug !== headline.slug);
-  // 头条已占一个角色席位时，正文最多 1 个角色；否则正文最多 2 个角色
   const maxCharsInStories = headlineIsChar ? 1 : 2;
   const charPick  = remainingChars.slice(0, Math.min(maxCharsInStories, remainingChars.length));
   const otherPick = remainingOthers.slice(0, Math.max(0, 6 - charPick.length));
 
-  // 若 others 不够（小 wiki 早期），用 chars 补齐
   let stories = [...charPick, ...otherPick];
   if (stories.length < 6) {
     const overflow = remainingChars.slice(charPick.length, charPick.length + (6 - stories.length));
     stories = [...stories, ...overflow];
   }
-  // 类型交错：再洗一次牌
   stories = stories.sort(() => 0.5 - Math.random()).slice(0, 6);
-
-  const selected = [headline, ...stories];
 
   const dateStr  = '<span id="newspaperDate"></span>';
   const issueNum = Math.floor(Math.random() * 900) + 100;
 
-  // ── 辅助：渲染一张故事卡 ──────────────────────────────────────────
-  const card = (f, summaryLen = 150) => {
-    const img = imgMap.get(f.slug);
-    const imgBlock = img
-      ? `<div class="np-card-img-wrap"><img class="np-card-img lb-trigger" src="${img}" data-src="${img}" alt="${escapeHtml(f.meta.title)}" loading="lazy"></div>`
-      : '';
-    return `<article class="np-story${img ? ' has-img' : ''}">
-  ${imgBlock}<div class="np-story-body"><h3><a href="${f.url}">${escapeHtml(f.meta.title)}</a></h3>
-  <p>${escapeHtml(extractSummary(f, summaryLen))}</p>
-  <a href="${f.url}" class="read-more">阅读全文 →</a>
+  // 提取词条所属栏目眉标（用于报纸整齐排版的分栏眉题）
+  const kickerOf = (f) => {
+    const parts = f.slug.split('/');
+    if (parts[0] === '角色' && parts.length >= 3) return `角色 · ${parts[1]}`;
+    if (parts[0] === '剧情概要' && parts.length >= 3) return parts[1];
+    return parts[0] || '档案';
+  };
+
+  // ── 辅助：渲染一张纯粹均衡的报纸要闻栏（不再零星夹杂突兀小抠图） ──
+  const card = (f, summaryLen = 155) => {
+    return `<article class="np-story">
+  <div class="np-story-body">
+    <div class="np-story-kicker">${escapeHtml(kickerOf(f))}</div>
+    <h3><a href="${f.url}">${escapeHtml(f.meta.title)}</a></h3>
+    <p>${escapeHtml(extractSummary(f, summaryLen))}</p>
+    <a href="${f.url}" class="read-more">阅读全文 →</a>
   </div></article>`;
   };
 
@@ -945,19 +952,19 @@ function generateNewspaperHome(files) {
   </div>
 </header>`;
 
-  // ── 头条 ─────────────────────────────────────────────────────────
+  // ── 头条（全幅画报版图 + 图注 + 导语）─────────────────────────────
   const hlImg = imgMap.get(headline.slug);
   const hlImgBlock = hlImg
-    ? `<div class="np-hl-img-wrap"><img class="np-hl-img lb-trigger" src="${hlImg}" data-src="${hlImg}" alt="${escapeHtml(headline.meta.title)}" loading="lazy"></div>`
+    ? `<figure class="np-hl-img-wrap kind-${hlImg.kind}"><img class="np-hl-img lb-trigger" src="${hlImg.url}" data-src="${hlImg.url}" alt="${escapeHtml(headline.meta.title)}" loading="lazy"><figcaption>图 · ${escapeHtml(headline.meta.title)}</figcaption></figure>`
     : '';
 
   html += `<div class="np-headline${hlImg ? ' has-img' : ''}">
   <div class="np-hl-main">
     ${hlImgBlock}
     <div class="np-hl-text">
-      <div class="np-kicker">头条</div>
+      <div class="np-kicker">头条 · ${escapeHtml(kickerOf(headline))}</div>
       <h2><a href="${headline.url}">${escapeHtml(headline.meta.title)}</a></h2>
-      <p>${escapeHtml(extractSummary(headline, 340))}</p>
+      <p>${escapeHtml(extractSummary(headline, 360))}</p>
       <a href="${headline.url}" class="read-more">阅读全文 →</a>
     </div>
   </div>
@@ -1060,11 +1067,14 @@ async function buildAll() {
     const navHtml = buildNav(file.url);
     const breadcrumbs = buildBreadcrumbs(file.slug, root);
     const metaBar = buildMetaBar(parsed.data);
-    const gallery      = buildCharGallery(file, root);
+    const galleryData  = buildCharGallery(file, root);
     const storyImgMap  = buildStoryImgMap(file, root);
 
     // 剧情图行内注入（h3 自动 float-left + {{storyimg:}} 占位符）
     contentHtml = injectStoryImages(contentHtml, storyImgMap);
+
+    // 角色立绘双栏档案编排（置于 H1 与开篇引语之后，与「基础信息」并排）
+    contentHtml = injectCharDossier(contentHtml, galleryData);
 
     // 官方原文对照：按 sources / raw_files 找原文（剧情概要为主，角色页的角色剧情等也适用），注入抽屉并把正文里的原文代号变成链接
     let ofcHtml = '';
@@ -1079,7 +1089,7 @@ async function buildAll() {
       .replace(/\{\{bodyclass\}\}/g, 'px-shut px-enter')
       .replace(/\{\{nav\}\}/g, navHtml)
       .replace(/\{\{breadcrumbs\}\}/g, breadcrumbs)
-      .replace(/\{\{content\}\}/g, metaBar + ofcHtml + gallery + contentHtml);
+      .replace(/\{\{content\}\}/g, metaBar + ofcHtml + contentHtml);
 
     // 写入
     const outPath = path.join(DIST_DIR, file.url);
