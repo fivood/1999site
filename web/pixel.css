@@ -7,30 +7,30 @@
    ══════════════════════════════════════════════════════════════ */
 
 :root {
-  --bg: #0b0908;
-  --bg-elevated: #14110f;
-  --bg-panel: rgba(15, 13, 11, 0.90);
-  --bg-hover: rgba(196, 162, 106, 0.09);
-  --surface: #120f0d;
+  --bg: #09090b;
+  --bg-elevated: #121215;
+  --bg-panel: rgba(13, 13, 15, 0.89);
+  --bg-hover: rgba(220, 222, 228, 0.08);
+  --surface: #101012;
 
-  --border: rgba(186, 152, 98, 0.30);
-  --border-light: rgba(186, 152, 98, 0.14);
-  --border-dash: rgba(186, 152, 98, 0.22);
+  --border: rgba(206, 210, 218, 0.24);
+  --border-light: rgba(206, 210, 218, 0.12);
+  --border-dash: rgba(206, 210, 218, 0.20);
 
-  --text: #dad2c4;
-  --text-dim: #8c8274;
-  --text-muted: #766d60;
-  --text-head: #f2eadc;
+  --text: #d6d6d9;
+  --text-dim: #8a8a90;
+  --text-muted: #707076;
+  --text-head: #f0f0f2;
 
-  --gold: #c69f62;
-  --gold-bright: #e3c48e;
-  --oxblood: #a8483c;
-  --accent: #c69f62;
-  --accent-hover: #e3c48e;
-  --link: #d4b47e;
-  --link-hover: #f2e2c2;
-  --wiki-link: #d4b47e;
-  --warn: #a8483c;
+  --gold: #c2c4ca;
+  --gold-bright: #e4e6ec;
+  --oxblood: #b52a36;
+  --accent: #c2c4ca;
+  --accent-hover: #e8eaef;
+  --link: #cfd2da;
+  --link-hover: #ffffff;
+  --wiki-link: #cfd2da;
+  --warn: #b52a36;
 
   --radius: 0px;
   --sidebar-width: 288px;
@@ -40,6 +40,29 @@
   --font-serif: 'EB Garamond', 'Noto Serif SC', 'Songti SC', Georgia, serif;
   --font-disp: 'EB Garamond', 'Noto Serif SC', Georgia, serif;
   --font-mono: 'EB Garamond', 'Noto Serif SC', Georgia, serif;
+}
+
+/* 血月联动（塞梅尔维斯 / 瓦伦缇娜词条）：低饱和暗绯点缀 */
+body.babel-blood {
+  --border: rgba(196, 46, 58, 0.36);
+  --border-light: rgba(196, 46, 58, 0.18);
+  --gold: #c93846;
+  --gold-bright: #e3707a;
+  --link: #dca4aa;
+  --link-hover: #f5d0d4;
+  --wiki-link: #dca4aa;
+}
+body.babel-blood article {
+  background: rgba(13, 9, 10, 0.85);
+  border-color: rgba(196, 46, 58, 0.34);
+}
+body.babel-blood .site-header {
+  background: rgba(13, 7, 9, 0.84);
+  border-bottom-color: rgba(196, 46, 58, 0.28);
+}
+body.babel-blood article blockquote {
+  background: rgba(180, 32, 46, 0.08);
+  border-left-color: #c92836;
 }
 
 * { box-sizing: border-box; border-radius: 0 !important; }
@@ -124,10 +147,10 @@ html[data-theme="pixel"] body:not(.px-home) #babelMount::after {
   font-family: var(--font-disp);
   font-size: 11px;
   letter-spacing: 3.5px;
-  color: rgba(198, 159, 98, 0.62);
+  color: rgba(212, 215, 222, 0.62);
   margin-bottom: 14px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(198, 159, 98, 0.22);
+  border-bottom: 1px solid rgba(212, 215, 222, 0.22);
 }
 .bb-floor-btn {
   all: unset;
@@ -136,7 +159,7 @@ html[data-theme="pixel"] body:not(.px-home) #babelMount::after {
   gap: 12px;
   padding: 6px 8px 6px 0;
   cursor: pointer;
-  color: rgba(218, 210, 196, 0.64);
+  color: rgba(214, 216, 222, 0.64);
   font-family: var(--font-serif);
   font-size: 15px;
   letter-spacing: 1.5px;
@@ -148,14 +171,14 @@ html[data-theme="pixel"] body:not(.px-home) #babelMount::after {
   font-family: var(--font-disp);
   font-size: 12px;
   width: 24px;
-  color: rgba(198, 159, 98, 0.52);
+  color: rgba(206, 210, 218, 0.50);
   letter-spacing: 1px;
 }
 .bb-floor-btn em {
   font-style: normal;
   font-family: var(--font-disp);
   font-size: 11px;
-  color: rgba(198, 159, 98, 0.42);
+  color: rgba(206, 210, 218, 0.44);
   margin-left: 6px;
 }
 .bb-floor-btn:hover {
@@ -171,8 +194,8 @@ html[data-theme="pixel"] body:not(.px-home) #babelMount::after {
 .bb-paper-btn {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgba(198, 159, 98, 0.20);
-  color: rgba(227, 196, 142, 0.85);
+  border-top: 1px solid rgba(206, 210, 218, 0.20);
+  color: rgba(228, 230, 236, 0.85);
 }
 
 /* 首页点击楼层展开的典籍名录抽屉（扁平乌木纸张，仅 1px 细线） */
@@ -256,15 +279,23 @@ html[data-theme="pixel"] body:not(.px-home) #babelMount::after {
   left: 50%;
   bottom: 52px;
   transform: translateX(-50%);
-  background: rgba(12, 10, 8, 0.92);
+  background: rgba(10, 10, 12, 0.92);
   border-top: 1px solid var(--gold);
-  border-bottom: 1px solid rgba(198, 159, 98, 0.25);
+  border-bottom: 1px solid rgba(206, 210, 218, 0.22);
   padding: 11px 30px;
   text-align: center;
   min-width: 240px;
   pointer-events: none;
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+  transition: border-color 0.25s, background 0.25s;
 }
+.bb-spine-card.blood {
+  background: rgba(18, 7, 9, 0.94);
+  border-top-color: #d91c28;
+  border-bottom-color: rgba(217, 28, 40, 0.36);
+}
+.bb-spine-card.blood .bb-sc-cat { color: #e0525e; }
+.bb-spine-card.blood .bb-sc-title { color: #f8e4e6; }
 .bb-spine-card[hidden] { display: none; }
 .bb-sc-cat {
   font-family: var(--font-serif);
@@ -302,18 +333,17 @@ html[data-theme="pixel"] body:not(.px-home) #babelMount::after {
   left: 0;
   right: 0;
   height: var(--header-height);
-  background: rgba(11, 9, 8, 0.82);
-  border-bottom: 1px solid rgba(198, 159, 98, 0.20);
+  background: rgba(10, 10, 12, 0.84);
+  border-bottom: 1px solid var(--border-light);
   display: flex;
   align-items: center;
   padding: 0 24px;
   z-index: 100;
   gap: 18px;
 }
-/* 首页顶栏更轻，让 3D 六边形高塔贯通视野 */
 body.px-home .site-header {
-  background: linear-gradient(180deg, rgba(11, 9, 8, 0.78) 0%, rgba(11, 9, 8, 0.18) 100%);
-  border-bottom-color: rgba(198, 159, 98, 0.12);
+  background: linear-gradient(180deg, rgba(10, 10, 12, 0.78) 0%, rgba(10, 10, 12, 0.16) 100%);
+  border-bottom-color: rgba(206, 210, 218, 0.10);
 }
 
 /* 桌面端内容页也显示极简目录开关（打开左侧馆藏索引抽屉） */
@@ -471,9 +501,9 @@ html[data-theme="pixel"] body.px-shut .content {
 article {
   max-width: 960px;
   margin: 0 auto;
-  background: rgba(15, 13, 11, 0.91);
+  background: rgba(12, 12, 14, 0.88);
   padding: 52px 64px 58px;
-  border: 1px solid rgba(198, 159, 98, 0.20);
+  border: 1px solid var(--border);
   box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
   position: relative;
   color: var(--text);
