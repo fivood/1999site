@@ -1,5 +1,5 @@
 /**
- * 内容同步脚本：把 1999wiki 仓库的 wiki/ 目录复制到 src/content/wiki/，
+ * 内容同步脚本：把 1999site 仓库的 wiki/ 目录复制到 src/content/wiki/，
  * 复制时把 Obsidian 内链改写为标准 Markdown 链接（与 Markdown 处理器解耦）：
  *   [[角色/司辰小队/维尔汀]]   → [维尔汀](/archive/角色/司辰小队/维尔汀)
  *   [[世界观/暴雨|“暴雨”]]     → [“暴雨”](/archive/世界观/暴雨)（前缀 = site-base.mjs 的 BASE）
@@ -23,7 +23,7 @@ const EXCLUDE = new Set(['世界观/版本-时空对照表.md']);
 
 if (!existsSync(SRC)) {
   console.error(`[sync] 内容源不存在: ${SRC}`);
-  console.error('[sync] 请设置 WIKI_SRC 指向 1999wiki 仓库的 wiki/ 目录');
+  console.error('[sync] 请设置 WIKI_SRC 指向 1999site 仓库的 wiki/ 目录');
   process.exit(1);
 }
 

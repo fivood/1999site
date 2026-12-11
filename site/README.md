@@ -23,7 +23,7 @@
 
 ## 本地开发
 
-本目录是 1999wiki 仓库的子项目，构建统一走仓库根：
+本目录是 1999site 仓库的子项目，构建统一走仓库根：
 
 ```bash
 # 仓库根执行
@@ -45,7 +45,7 @@ node scripts/make-portraits.cjs
 ## 部署（Cloudflare Pages）
 
 由仓库根 `.github/workflows/deploy.yml` 负责：push 到 `main`（或手动 `workflow_dispatch`）即构建整站并部署到 Pages 项目 `1999site`。
-需要在 **1999wiki 仓库** 的 Settings → Secrets and variables → Actions 配置 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`。
+需要在 **1999site 仓库** 的 Settings → Secrets and variables → Actions 配置 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`。
 
 ## 目录结构
 
