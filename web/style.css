@@ -1361,33 +1361,37 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
   padding: 4px 22px;
   border-image-width: 7px 22px;
 }
-.dossier-sig {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--border-dash);
+/* 角色名横幅 + 亲笔签名并排（置顶无多余标签） */
+.char-title-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
   flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 8px auto 26px;
 }
-.dossier-sig-label {
-  font-family: var(--font-serif);
-  font-size: 12px;
-  letter-spacing: 1.5px;
-  color: var(--text-dim);
+.char-title-row h1 {
+  margin: 0;
+  min-width: min(380px, 100%);
 }
-.dossier-sig-img {
-  max-height: 62px;
-  max-width: 220px;
+.char-title-sig {
+  height: 54px;
+  max-width: 200px;
   width: auto;
   object-fit: contain;
-  cursor: zoom-in;
   display: block;
+  cursor: zoom-in;
+  transform: rotate(-3deg);
+  filter: drop-shadow(0 2px 4px rgba(56, 32, 16, 0.14));
+  transition: transform 0.16s, opacity 0.16s;
 }
+.char-title-sig:hover { transform: rotate(-1deg) scale(1.04); opacity: 0.96; }
+
 @media (max-width: 900px) {
   .char-dossier { grid-template-columns: 1fr; gap: 20px; }
   .dossier-stage { order: -1; padding: 18px 26px 16px; }
   .dossier-fig img { height: 300px; }
+  .char-title-sig { height: 42px; }
 }
 
 /* === 角色画廊（兼容保留） === */

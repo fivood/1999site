@@ -232,8 +232,7 @@ function buildCharGallery(file, root) {
   }
 
   const sigHtml = signature
-    ? `<div class="dossier-sig"><span class="dossier-sig-label">受访者签名</span>`
-      + `${imgTag(signature.url, signature.label + '_签名', 'dossier-sig-img')}</div>`
+    ? imgTag(signature.url, signature.label + '_签名', 'char-title-sig')
     : '';
 
   if (!stageHtml && !sigHtml) return null;
@@ -241,30 +240,38 @@ function buildCharGallery(file, root) {
 }
 
 /**
- * 将角色展示台与「基础信息」编排为双栏档案开页（置于 H1 与开篇引语之后）；
- * 若词条无「基础信息」章节，则优雅嵌入在 H1 与开篇引语之后。
+ * 将角色展示台与「基础信息」编排为双栏档案开页（置于 H1 与开篇引语之后），
+ * 并将手写签名图直接置于最上方 H1 角色名旁。
  */
 function injectCharDossier(contentHtml, galleryData) {
   if (!galleryData) return contentHtml;
   const { stageHtml, sigHtml } = galleryData;
+  let html = contentHtml;
+
+  // 签名图直接放到最上方 H1 名字旁（无多余文字标签）
+  if (sigHtml) {
+    html = html.replace(/(<h1[^>]*>[\s\S]*?<\/h1>)/, `<div class="char-title-row">$1${sigHtml}</div>`);
+  }
+
+  if (!stageHtml) return html;
 
   // 匹配 <h2 id="基础信息..."> 到下一个 <h2 之前（或文末）
   const baseRe = /(<h2[^>]*>\s*基础信息\s*<\/h2>[\s\S]*?)(?=<h2\b|$)/;
-  if (baseRe.test(contentHtml) && stageHtml) {
-    return contentHtml.replace(baseRe, (match) => {
+  if (baseRe.test(html)) {
+    return html.replace(baseRe, (match) => {
       return `<section class="char-dossier">`
-        + `<div class="dossier-info">${match}${sigHtml}</div>`
+        + `<div class="dossier-info">${match}</div>`
         + `${stageHtml}</section>`;
     });
   }
 
-  // 回退：插在 H1（及紧随的开篇 blockquote）之后，而非压在标题上方
-  const solo = `<section class="char-dossier char-dossier-solo">${stageHtml}${sigHtml}</section>`;
-  const afterHeroRe = /(<h1[^>]*>[\s\S]*?<\/h1>(?:\s*<blockquote>[\s\S]*?<\/blockquote>)?)/;
-  if (afterHeroRe.test(contentHtml)) {
-    return contentHtml.replace(afterHeroRe, `$1\n${solo}`);
+  // 回退：插在标题行（及紧随的开篇 blockquote）之后，而非压在标题上方
+  const solo = `<section class="char-dossier char-dossier-solo">${stageHtml}</section>`;
+  const afterHeroRe = /((?:<div class="char-title-row"><h1[^>]*>[\s\S]*?<\/h1>[\s\S]*?<\/div>|<h1[^>]*>[\s\S]*?<\/h1>)(?:\s*<blockquote>[\s\S]*?<\/blockquote>)?)/;
+  if (afterHeroRe.test(html)) {
+    return html.replace(afterHeroRe, `$1\n${solo}`);
   }
-  return solo + contentHtml;
+  return solo + html;
 }
 
 /**
