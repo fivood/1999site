@@ -338,6 +338,119 @@ html[data-theme="classic"] body.px-home::before {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
   min-width: 0;
   position: relative;
+  overflow-x: clip;
+}
+
+/* === 经典版复古拼贴画舞台与四角手绘贴纸（像素版完全隐藏） === */
+.cl-stage {
+  position: relative;
+  max-width: 1060px;
+  margin: 14px auto 0;
+}
+html[data-theme="classic"] .cl-stage > .cl-deco {
+  display: block !important;
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+}
+/* 左上角：酒红皮面旧手账、票根与银杏押花（压在信笺纸背后露出一角） */
+html[data-theme="classic"] .cl-deco-tl {
+  top: -32px;
+  left: -46px;
+  width: 245px;
+  height: 204px;
+  z-index: 1;
+  background-image: url("ui/deco-collage-tl.png");
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 8px 16px rgba(42, 24, 10, 0.24));
+}
+/* 右上角：靛蓝封蜡 + 黄铜沙漏徽章（盖在信笺右上切角） */
+html[data-theme="classic"] .cl-deco-seal {
+  top: -22px;
+  right: -22px;
+  width: 96px;
+  height: 98px;
+  z-index: 4;
+  background-image: url("ui/deco-seal.png");
+  transform: rotate(7deg);
+  filter: drop-shadow(0 5px 11px rgba(26, 20, 14, 0.34));
+}
+/* 左下角：淡紫信封 + 维多利亚钟楼与手提箱剪贴画 + 邮票蕨叶 */
+html[data-theme="classic"] .cl-deco-bl {
+  bottom: -24px;
+  left: -44px;
+  width: 196px;
+  height: 196px;
+  z-index: 3;
+  background-image: url("ui/deco-collage-bl.png");
+  filter: drop-shadow(0 6px 14px rgba(42, 26, 14, 0.24));
+}
+/* 右下角：古董黄铜胡桃木蘸水笔（斜搭在右下角留白边） */
+html[data-theme="classic"] .cl-deco-pen {
+  bottom: -28px;
+  right: -36px;
+  width: 158px;
+  height: 158px;
+  z-index: 4;
+  background-image: url("ui/deco-pen.png");
+  transform: rotate(5deg);
+  filter: drop-shadow(0 6px 12px rgba(34, 20, 8, 0.30));
+}
+
+/* 首页（px-home）桌面端全屏拼贴画四角装饰 */
+html[data-theme="classic"] body.px-home .cl-home-collage {
+  display: block !important;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+html[data-theme="classic"] body.px-home .cl-hc {
+  position: absolute;
+  display: block;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+}
+html[data-theme="classic"] body.px-home .cl-hc-tl {
+  top: calc(var(--header-height) + 22px);
+  left: 28px;
+  width: 184px;
+  height: 154px;
+  background-image: url("ui/deco-collage-tl.png");
+  transform: rotate(-8deg);
+  opacity: 0.92;
+  filter: drop-shadow(0 6px 14px rgba(46, 28, 12, 0.20));
+}
+html[data-theme="classic"] body.px-home .cl-hc-tr {
+  top: calc(var(--header-height) + 28px);
+  right: 34px;
+  width: 102px;
+  height: 104px;
+  background-image: url("ui/deco-seal.png");
+  transform: rotate(8deg);
+  filter: drop-shadow(0 6px 14px rgba(30, 22, 16, 0.28));
+}
+html[data-theme="classic"] body.px-home .cl-hc-bl {
+  bottom: 24px;
+  left: 28px;
+  width: 196px;
+  height: 196px;
+  background-image: url("ui/deco-collage-bl.png");
+  opacity: 0.95;
+  filter: drop-shadow(0 6px 14px rgba(42, 26, 14, 0.20));
+}
+html[data-theme="classic"] body.px-home .cl-hc-br {
+  bottom: 26px;
+  right: 34px;
+  width: 174px;
+  height: 174px;
+  background-image: url("ui/deco-pen.png");
+  transform: rotate(4deg);
+  filter: drop-shadow(0 7px 14px rgba(36, 20, 8, 0.24));
 }
 
 /* === 羊皮纸信笺正文卡（手绘九宫格 UI 拼接：内凹切角 + 水彩手绘花饰双框） === */
@@ -355,7 +468,7 @@ article {
     drop-shadow(0 14px 28px rgba(48, 32, 16, 0.20))
     drop-shadow(0 2px 5px rgba(48, 32, 16, 0.10));
   position: relative;
-  z-index: 1;
+  z-index: 2;
   isolation: isolate;
   color: var(--text);
   display: flow-root;
@@ -1612,6 +1725,9 @@ html[data-theme="classic"].px-embed body,
 html[data-theme="classic"].px-embed .content {
   background: var(--paper) !important;
 }
+html[data-theme="classic"].px-embed .cl-deco,
+html[data-theme="classic"].px-embed .cl-home-collage { display: none !important; }
+html[data-theme="classic"].px-embed .cl-stage { margin-top: 0; }
 html[data-theme="classic"].px-embed article {
   border: none;
   border-image: none;
@@ -1640,9 +1756,19 @@ article img, .newspaper img, .char-gallery img, #lbImg { image-rendering: auto; 
   :root { --sidebar-width: 235px; }
   .content { padding: 26px 22px 80px; }
   article { padding: 36px 38px 42px; }
+  html[data-theme="classic"] .cl-deco-tl { width: 180px; height: 150px; top: -22px; left: -24px; }
+  html[data-theme="classic"] .cl-deco-bl { width: 150px; height: 150px; bottom: -18px; left: -24px; }
+  html[data-theme="classic"] .cl-deco-seal { width: 78px; height: 80px; top: -16px; right: -12px; }
+  html[data-theme="classic"] .cl-deco-pen { width: 124px; height: 124px; bottom: -20px; right: -18px; }
 }
 
 @media (max-width: 768px) {
+  html[data-theme="classic"] .cl-deco-tl,
+  html[data-theme="classic"] .cl-deco-bl,
+  html[data-theme="classic"] .cl-deco-pen,
+  html[data-theme="classic"] body.px-home .cl-home-collage { display: none !important; }
+  html[data-theme="classic"] .cl-deco-seal { width: 62px; height: 64px; top: -12px; right: -4px; }
+  .cl-stage { margin-top: 6px; }
   :root { --sidebar-width: 264px; }
   .menu-toggle { display: block; }
   .sidebar {

@@ -43,6 +43,14 @@
   <!-- 圆环菜单 + D20 今日报纸（两套主题共用，内容由脚本从侧边栏导航构建；移动端回退侧边栏） -->
   <div id="pxOrb" class="px-orb" aria-label="圆环导航"></div>
 
+  <!-- 经典版首页复古拼贴画四角装饰（像素版隐藏） -->
+  <div class="cl-home-collage" style="display:none" aria-hidden="true">
+    <i class="cl-hc cl-hc-tl"></i>
+    <i class="cl-hc cl-hc-tr"></i>
+    <i class="cl-hc cl-hc-bl"></i>
+    <i class="cl-hc cl-hc-br"></i>
+  </div>
+
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <nav class="nav-tree">
@@ -51,10 +59,16 @@
     </aside>
 
     <main class="content">
-      <article>
-        {{breadcrumbs}}
-        {{content}}
-      </article>
+      <div class="cl-stage">
+        <div class="cl-deco cl-deco-tl" style="display:none" aria-hidden="true"></div>
+        <div class="cl-deco cl-deco-bl" style="display:none" aria-hidden="true"></div>
+        <article>
+          {{breadcrumbs}}
+          {{content}}
+        </article>
+        <div class="cl-deco cl-deco-seal" style="display:none" aria-hidden="true"></div>
+        <div class="cl-deco cl-deco-pen" style="display:none" aria-hidden="true"></div>
+      </div>
       <footer class="page-footer">
         <p>本站为《重返未来：1999》同人剧情知识库，仅供创作参考。</p>
         <p>所有角色、剧情及世界观设定版权归 <strong>深蓝互动- BLUEPOCH
