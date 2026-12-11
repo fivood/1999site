@@ -93,6 +93,20 @@ function imgTag(url, label, cls = '') {
  *   初始_{单品名}.ext        → 初始单品
  *   其他                    → 附图
  */
+/** 同步读取 PNG 头部像素宽高（用于判定印章/爪印类大尺寸签名） */
+function readImgSize(filePath) {
+  try {
+    const buf = Buffer.alloc(32);
+    const fd = fs.openSync(filePath, 'r');
+    const n = fs.readSync(fd, buf, 0, 32, 0);
+    fs.closeSync(fd);
+    if (n >= 24 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+      return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+    }
+  } catch (_) {}
+  return null;
+}
+
 function buildCharGallery(file, root) {
   const type = file.meta?.type;
   if (type !== 'character' && type !== 'npc') return '';
@@ -146,8 +160,13 @@ function buildCharGallery(file, root) {
       const label = stem.replace(charName + '_', '') || charName;
       // 尤提姆作为行内注入，不进入立绘行
       if (label === '尤提姆') continue;
-      // 签名为独立的收藏图，单独成区
-      if (label === '签名') { signature = { url, label: charName }; continue; }
+      // 签名为独立的收藏图，检测宽高比以区分宽幅手写体与印章/爪印类大尺寸签名
+      if (label === '签名') {
+        const sz = readImgSize(path.join(srcDir, f));
+        const isStamp = !!(sz && sz.h > 0 && (sz.w / sz.h) <= 1.72);
+        signature = { url, label: charName, isStamp };
+        continue;
+      }
       portraits.push({ url, label });
 
     } else if (stem.startsWith('衣着_')) {
@@ -231,12 +250,14 @@ function buildCharGallery(file, root) {
     stageHtml += '</div>';
   }
 
+  const sigClass = signature?.isStamp ? 'char-title-sig sig-stamp' : 'char-title-sig';
   const sigHtml = signature
-    ? imgTag(signature.url, signature.label + '_签名', 'char-title-sig')
+    ? imgTag(signature.url, signature.label + '_签名', sigClass)
     : '';
+  const sigIsStamp = !!signature?.isStamp;
 
   if (!stageHtml && !sigHtml) return null;
-  return { stageHtml, sigHtml };
+  return { stageHtml, sigHtml, sigIsStamp };
 }
 
 /**
@@ -245,12 +266,13 @@ function buildCharGallery(file, root) {
  */
 function injectCharDossier(contentHtml, galleryData) {
   if (!galleryData) return contentHtml;
-  const { stageHtml, sigHtml } = galleryData;
+  const { stageHtml, sigHtml, sigIsStamp } = galleryData;
   let html = contentHtml;
 
-  // 签名图直接放到最上方 H1 名字旁（无多余文字标签）
+  // 签名图直接放到最上方 H1 名字旁（无多余文字标签；大尺寸/印章类签名叠加在分割线上）
   if (sigHtml) {
-    html = html.replace(/(<h1[^>]*>[\s\S]*?<\/h1>)/, `<div class="char-title-row">$1${sigHtml}</div>`);
+    const rowCls = sigIsStamp ? 'char-title-row has-stamp' : 'char-title-row';
+    html = html.replace(/(<h1[^>]*>[\s\S]*?<\/h1>)/, `<div class="${rowCls}">$1${sigHtml}</div>`);
   }
 
   if (!stageHtml) return html;
@@ -267,7 +289,7 @@ function injectCharDossier(contentHtml, galleryData) {
 
   // 回退：插在标题行（及紧随的开篇 blockquote）之后，而非压在标题上方
   const solo = `<section class="char-dossier char-dossier-solo">${stageHtml}</section>`;
-  const afterHeroRe = /((?:<div class="char-title-row"><h1[^>]*>[\s\S]*?<\/h1>[\s\S]*?<\/div>|<h1[^>]*>[\s\S]*?<\/h1>)(?:\s*<blockquote>[\s\S]*?<\/blockquote>)?)/;
+  const afterHeroRe = /((?:<div class="char-title-row[^"]*"><h1[^>]*>[\s\S]*?<\/h1>[\s\S]*?<\/div>|<h1[^>]*>[\s\S]*?<\/h1>)(?:\s*<blockquote>[\s\S]*?<\/blockquote>)?)/;
   if (afterHeroRe.test(html)) {
     return html.replace(afterHeroRe, `$1\n${solo}`);
   }

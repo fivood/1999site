@@ -1000,7 +1000,7 @@ article pre code { background: none; padding: 0; color: var(--text); }
   font-size: 12.5px;
   padding: 3px 2px 5px;
 }
-/* 角色名 + 亲笔签名并排（置顶无多余标签） */
+/* 角色名 + 亲笔签名并排（置顶无多余标签；大尺寸印章/爪印签名跨压分割线） */
 .char-title-row {
   display: flex;
   align-items: center;
@@ -1009,6 +1009,14 @@ article pre code { background: none; padding: 0; color: var(--text); }
   margin: 6px 0 26px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
+}
+.char-title-row.has-stamp {
+  position: relative;
+  align-items: flex-end;
+  overflow: visible;
+  margin: 6px 0 44px;
+  padding-bottom: 14px;
+  z-index: 4;
 }
 .char-title-row h1 {
   margin: 0;
@@ -1026,12 +1034,23 @@ article pre code { background: none; padding: 0; color: var(--text); }
   transition: opacity 0.16s, transform 0.16s;
 }
 .char-title-sig:hover { opacity: 1; transform: scale(1.03); }
+.char-title-sig.sig-stamp {
+  height: 112px;
+  max-width: 196px;
+  margin: -12px 0 -56px 4px;
+  position: relative;
+  z-index: 5;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
+}
+.char-title-sig.sig-stamp:hover { opacity: 1; transform: scale(1.04); }
 
 @media (max-width: 900px) {
   .char-dossier { grid-template-columns: 1fr; gap: 22px; }
   .dossier-stage { order: -1; }
   .dossier-fig img { height: 300px; }
   .char-title-sig { height: 42px; }
+  .char-title-row.has-stamp { margin-bottom: 30px; }
+  .char-title-sig.sig-stamp { height: 80px; max-width: 148px; margin: -8px 0 -38px 2px; }
 }
 
 /* === 角色画廊与单品 === */
