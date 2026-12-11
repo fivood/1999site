@@ -43,7 +43,10 @@
   <!-- 圆环菜单 + D20 今日报纸（两套主题共用，内容由脚本从侧边栏导航构建；移动端回退侧边栏） -->
   <div id="pxOrb" class="px-orb" aria-label="圆环导航"></div>
 
-  <!-- 经典版首页复古拼贴画四角装饰（像素版隐藏） -->
+  <!-- 巴别图书馆 Three.js 3D 舞台（仅深色巴别版激活，信笺版隐藏休眠） -->
+  <div id="babelMount" style="display:none" aria-label="巴别图书馆三维空间"></div>
+
+  <!-- 经典版首页复古拼贴画四角装饰（暗色版隐藏） -->
   <div class="cl-home-collage" style="display:none" aria-hidden="true">
     <i class="cl-hc cl-hc-tl"></i>
     <i class="cl-hc cl-hc-tr"></i>
@@ -89,7 +92,7 @@
       return document.documentElement.dataset.theme === 'classic' ? 'classic' : 'pixel';
     }
     function updateSwitchLabel() {
-      themeSwitch.textContent = currentTheme() === 'pixel' ? '信笺版' : '暗夜版';
+      themeSwitch.textContent = currentTheme() === 'pixel' ? '信笺版' : '巴别馆';
     }
     themeSwitch.addEventListener('click', () => {
       const next = currentTheme() === 'pixel' ? 'classic' : 'pixel';
@@ -102,15 +105,15 @@
     });
     updateSwitchLabel();
 
-    /* 移动端菜单切换 */
+    /* 目录侧栏切换（移动端 + 深色巴别版桌面端） */
     const menuToggle = document.getElementById('menuToggle');
     const sidebar = document.getElementById('sidebar');
     menuToggle.addEventListener('click', () => {
       sidebar.classList.toggle('open');
     });
     document.addEventListener('click', (e) => {
-      if (window.innerWidth <= 768 && sidebar.classList.contains('open')) {
-        if (!sidebar.contains(e.target) && e.target !== menuToggle) {
+      if (sidebar.classList.contains('open')) {
+        if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
           sidebar.classList.remove('open');
         }
       }
@@ -663,14 +666,14 @@
       renderDie(qCur);
       window.addEventListener('wiki-theme-change', () => renderDie(qCur));
       window.addEventListener('resize', () => renderDie(qCur));
-      /* 两套主题在展开态与收缩态均保持柔和真 3D 自转 */
+      /* 信笺版展开态与收缩态保持柔和真 3D 剪纸骰自转（巴别版隐藏圆环，不空跑循环） */
       const IDLE_AXIS = norm([0.35, 1, 0.15]), IDLE_W = Math.PI * 2 / 24000;   /* 24s 一圈 */
       if (!reduceMotion) {
         let idleT = performance.now();
         (function idle(now) {
           const dt = Math.min(64, now - idleT); idleT = now;
-          const shut = document.body.classList.contains('px-shut');
-          if (!rolling) {
+          if (currentTheme() === 'classic' && !rolling) {
+            const shut = document.body.classList.contains('px-shut');
             renderDie(qMul(qAxis(IDLE_AXIS, IDLE_W * (shut ? 1.5 : 1) * dt), qCur));
           }
           requestAnimationFrame(idle);
@@ -748,6 +751,39 @@
       die.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dieTap(); }
       });
+
+      /* ── Three.js 巴别图书馆按需启动 / 休眠（仅深色巴别版运行） ── */
+      const babelMount = document.getElementById('babelMount');
+      let babelCtrl = null;
+      let babelLoading = false;
+      function syncBabel() {
+        if (!babelMount || document.documentElement.classList.contains('px-embed')) return;
+        if (currentTheme() !== 'pixel') {
+          if (babelCtrl) babelCtrl.stop();
+          return;
+        }
+        if (babelCtrl) { babelCtrl.start(); return; }
+        if (babelLoading) return;
+        babelLoading = true;
+        import((rootUrl || './') + 'babel.js')
+          .then(m => m.initBabelLibrary({
+            mount: babelMount,
+            rootUrl,
+            isHome,
+            onOpenStorm: (fallback) => openStorm(fallback),
+          }))
+          .then(ctrl => {
+            babelLoading = false;
+            babelCtrl = ctrl;
+            if (currentTheme() !== 'pixel') babelCtrl.stop();
+          })
+          .catch(err => {
+            babelLoading = false;
+            console.error('Babel 3D init failed:', err);
+          });
+      }
+      syncBabel();
+      window.addEventListener('wiki-theme-change', syncBabel);
     })();
   </script>
   <script>

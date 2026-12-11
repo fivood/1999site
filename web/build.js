@@ -1145,6 +1145,17 @@ async function buildAll() {
   if (fs.existsSync(path.join(__dirname, 'die3d.js'))) {
     fs.copyFileSync(path.join(__dirname, 'die3d.js'), path.join(DIST_DIR, 'die3d.js'));
   }
+  if (fs.existsSync(path.join(__dirname, 'babel.js'))) {
+    fs.copyFileSync(path.join(__dirname, 'babel.js'), path.join(DIST_DIR, 'babel.js'));
+  }
+  const vendorSrcDir = path.join(__dirname, 'vendor');
+  if (fs.existsSync(vendorSrcDir)) {
+    const vendorDistDir = path.join(DIST_DIR, 'vendor');
+    ensureDir(vendorDistDir);
+    for (const f of fs.readdirSync(vendorSrcDir)) {
+      if (/\.js$/i.test(f)) fs.copyFileSync(path.join(vendorSrcDir, f), path.join(vendorDistDir, f));
+    }
+  }
   const uiSrcDir = path.join(__dirname, 'ui');
   if (fs.existsSync(uiSrcDir)) {
     const uiDistDir = path.join(DIST_DIR, 'ui');
