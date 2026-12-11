@@ -1142,6 +1142,17 @@ async function buildAll() {
   fs.copyFileSync(CSS_PATH, path.join(DIST_DIR, 'style.css'));
   fs.copyFileSync(PIXEL_CSS_PATH, path.join(DIST_DIR, 'pixel.css'));
   fs.copyFileSync(path.join(__dirname, 'orb.css'), path.join(DIST_DIR, 'orb.css'));
+  if (fs.existsSync(path.join(__dirname, 'die3d.js'))) {
+    fs.copyFileSync(path.join(__dirname, 'die3d.js'), path.join(DIST_DIR, 'die3d.js'));
+  }
+  const uiSrcDir = path.join(__dirname, 'ui');
+  if (fs.existsSync(uiSrcDir)) {
+    const uiDistDir = path.join(DIST_DIR, 'ui');
+    ensureDir(uiDistDir);
+    for (const f of fs.readdirSync(uiSrcDir)) {
+      if (/\.(png|webp|jpg|svg)$/i.test(f)) fs.copyFileSync(path.join(uiSrcDir, f), path.join(uiDistDir, f));
+    }
+  }
   await flushImgJobs();
   buildStorm();
 

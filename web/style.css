@@ -281,28 +281,29 @@ html[data-theme="classic"] body.px-home::before {
   font-family: var(--font-serif);
 }
 
-/* === 主题切换按钮（栗褐鎏金徽章，呼应参考图 Got it 按钮） === */
+/* === 主题切换按钮（手绘九宫格栗褐鎏金徽章，呼应参考图 Got it 按钮） === */
 .theme-switch {
   flex-shrink: 0;
-  background: linear-gradient(180deg, #6e351c 0%, var(--accent) 55%, var(--accent-dark) 100%);
-  border: 1px solid #a88754;
-  border-radius: 4px;
-  box-shadow:
-    inset 0 0 0 1px rgba(235, 208, 158, 0.34),
-    0 2px 6px rgba(0, 0, 0, 0.32);
+  background: transparent;
+  border: 0 solid transparent;
+  border-image-source: url("ui/btn-mahogany.png");
+  border-image-slice: 28 98 28 98 fill;
+  border-image-width: 8px 28px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.42));
   color: #f8efdf;
   font-family: var(--font-serif);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 1.5px;
-  padding: 5px 14px;
+  padding: 6px 32px;
   cursor: pointer;
   white-space: nowrap;
-  transition: filter 0.18s, transform 0.12s, border-color 0.18s;
+  text-shadow: 0 1px 2px rgba(30, 12, 4, 0.55);
+  transition: filter 0.18s, transform 0.12s;
 }
 .theme-switch:hover {
-  filter: brightness(1.12);
-  border-color: #e0c389;
+  filter: brightness(1.12) drop-shadow(0 3px 7px rgba(0, 0, 0, 0.5));
   color: #fff8eb;
 }
 .theme-switch:active { transform: translateY(1px); }
@@ -339,53 +340,25 @@ html[data-theme="classic"] body.px-home::before {
   position: relative;
 }
 
-/* === 羊皮纸信笺正文卡（参考图外层大卡片 + 叠纸层次 + 复古角花边框） === */
+/* === 羊皮纸信笺正文卡（手绘九宫格 UI 拼接：内凹切角 + 水彩手绘花饰双框） === */
 article {
-  max-width: 1040px;
+  max-width: 1060px;
   margin: 0 auto;
-  background-color: var(--paper);
-  background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 244, 0.65) 0%, transparent 58%),
-    radial-gradient(ellipse at 50% 100%, rgba(164, 138, 98, 0.12) 0%, transparent 65%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.036'/%3E%3C/svg%3E");
-  padding: 46px 58px 54px;
-  border: 1px solid #c9ba9e;
-  border-radius: 3px;
-  box-shadow:
-    inset 0 0 56px rgba(145, 118, 78, 0.09),
-    0 2px 5px rgba(56, 38, 20, 0.08),
-    0 12px 32px rgba(48, 32, 16, 0.16),
-    /* 叠在底下的旧纸张与淡紫信封边缘感 */
-    -5px 6px 0 -1px #eae0cb,
-    -5px 6px 0 0 rgba(146, 125, 94, 0.48),
-    6px 8px 0 -2px rgba(93, 76, 120, 0.30);
+  background: transparent;
+  border: 0 solid transparent;
+  border-image-source: url("ui/card-frame.png");
+  border-image-slice: 142 fill;
+  border-image-width: 78px;
+  border-image-repeat: stretch;
+  padding: 54px 66px 60px;
+  filter:
+    drop-shadow(0 14px 28px rgba(48, 32, 16, 0.20))
+    drop-shadow(0 2px 5px rgba(48, 32, 16, 0.10));
   position: relative;
   z-index: 1;
   isolation: isolate;
   color: var(--text);
   display: flow-root;
-}
-
-/* 信笺内框双细线 + 四角精致菱形角饰 */
-article::before {
-  content: '';
-  position: absolute;
-  inset: 11px;
-  border: 1px solid rgba(178, 158, 124, 0.52);
-  pointer-events: none;
-  z-index: 0;
-  background-repeat: no-repeat;
-  background-size: 22px 22px;
-  background-position:
-    left 4px top 4px,
-    right 4px top 4px,
-    left 4px bottom 4px,
-    right 4px bottom 4px;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 16V4a2 2 0 0 1 2-2h12' fill='none' stroke='%23b59b70' stroke-width='1.2'/%3E%3Cpath d='M7 2 L8.3 5.7 L12 7 L8.3 8.3 L7 12 L5.7 8.3 L2 7 L5.7 5.7 Z' fill='%23c4a46c' opacity='0.75'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 2h12a2 2 0 0 1 2 2v12' fill='none' stroke='%23b59b70' stroke-width='1.2'/%3E%3Cpath d='M17 2 L18.3 5.7 L22 7 L18.3 8.3 L17 12 L15.7 8.3 L12 7 L15.7 5.7 Z' fill='%23c4a46c' opacity='0.75'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 8v12a2 2 0 0 0 2 2h12' fill='none' stroke='%23b59b70' stroke-width='1.2'/%3E%3Cpath d='M7 12 L8.3 15.7 L12 17 L8.3 18.3 L7 22 L5.7 18.3 L2 17 L5.7 15.7 Z' fill='%23c4a46c' opacity='0.75'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 22h12a2 2 0 0 0 2-2V8' fill='none' stroke='%23b59b70' stroke-width='1.2'/%3E%3Cpath d='M17 12 L18.3 15.7 L22 17 L18.3 18.3 L17 22 L15.7 18.3 L12 17 L15.7 15.7 Z' fill='%23c4a46c' opacity='0.75'/%3E%3C/svg%3E");
 }
 article > * { position: relative; z-index: 1; }
 
@@ -585,49 +558,29 @@ article > * { position: relative; z-index: 1; }
   margin-right: 4px;
 }
 
-/* === 文章排版（魔法信笺 / 古典文学风） === */
-/* H1：居中卷轴缎带横幅（呼应参考图顶部 "Magic Letters" 卷轴标题） */
+/* === 文章排版（魔法信笺 / 手绘九宫格横幅与信纸） === */
+/* H1：手绘九宫格卷轴缎带横幅（呼应参考图顶部 "Magic Letters" 卷轴标题） */
 article h1 {
   position: relative;
   text-align: center;
   font-family: var(--font-serif);
-  font-size: clamp(23px, 3vw, 30px);
+  font-size: clamp(22px, 2.8vw, 29px);
   font-weight: 700;
   color: var(--text-head);
   letter-spacing: 2px;
   line-height: 1.35;
-  margin: 10px auto 28px;
-  padding: 11px 44px;
-  max-width: min(680px, calc(100% - 76px));
-  background: linear-gradient(180deg, #f5eedf 0%, #eae0cb 100%);
-  border: 1px solid #b59f7e;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 252, 244, 0.8),
-    inset 0 -2px 0 rgba(164, 140, 102, 0.24),
-    0 3px 10px rgba(62, 42, 20, 0.09);
-}
-/* 卷轴左右折叠丝带燕尾（纯 SVG 数据图，优雅贴合横幅两端） */
-article h1::before,
-article h1::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 44px;
-  height: 36px;
-  transform: translateY(-44%);
-  background-repeat: no-repeat;
-  background-size: contain;
-  pointer-events: none;
-}
-article h1::before {
-  left: -38px;
-  background-position: right center;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36'%3E%3Cpath d='M42 6 L10 6 C5 6 3 10 8 15 L14 19 L5 26 C3 28 5 31 10 31 L42 31 Z' fill='%23e8dec8' stroke='%23a69170' stroke-width='1.1'/%3E%3Cpath d='M36 27 L42 31 L42 23 Z' fill='%23b5a180'/%3E%3Cpath d='M25 14 L26.2 17.3 L29.5 18.5 L26.2 19.7 L25 23 L23.8 19.7 L20.5 18.5 L23.8 17.3 Z' fill='%23bfa06a' opacity='0.85'/%3E%3C/svg%3E");
-}
-article h1::after {
-  right: -38px;
-  background-position: left center;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36'%3E%3Cpath d='M2 6 L34 6 C39 6 41 10 36 15 L30 19 L39 26 C41 28 39 31 34 31 L2 31 Z' fill='%23e8dec8' stroke='%23a69170' stroke-width='1.1'/%3E%3Cpath d='M8 27 L2 31 L2 23 Z' fill='%23b5a180'/%3E%3Cpath d='M19 14 L20.2 17.3 L23.5 18.5 L20.2 19.7 L19 23 L17.8 19.7 L14.5 18.5 L17.8 17.3 Z' fill='%23bfa06a' opacity='0.85'/%3E%3C/svg%3E");
+  margin: 8px auto 28px;
+  padding: 13px 104px 24px;
+  width: fit-content;
+  min-width: min(460px, 100%);
+  max-width: min(780px, 100%);
+  background: transparent;
+  border: 0 solid transparent;
+  border-image-source: url("ui/ribbon-h1.png");
+  border-image-slice: 20 170 36 170 fill;
+  border-image-width: 14px 96px 24px 96px;
+  border-image-repeat: stretch;
+  filter: drop-shadow(0 4px 8px rgba(56, 38, 18, 0.16));
 }
 
 /* H2：信笺分隔线 + 右端星芒（呼应参考图 "Dear vivi, ──── ✦"） */
@@ -701,36 +654,22 @@ article ul, article ol {
 article li { margin: 5px 0; }
 article li::marker { color: var(--gold); }
 
-/* === 引用块：内嵌信纸卡片（直接还原参考图中央的信件纸张） === */
+/* === 引用块：手绘九宫格内嵌信纸卡（植物藤蔓侧边 + 羊皮纸水彩边缘） === */
 article blockquote {
   position: relative;
-  margin: 20px 6px 22px;
-  padding: 18px 26px;
-  background-color: #ede3cf;
-  background-image:
-    linear-gradient(90deg, rgba(138, 112, 76, 0.11) 0%, transparent 4%, transparent 96%, rgba(138, 112, 76, 0.11) 100%),
-    radial-gradient(circle at 92% 18%, rgba(196, 168, 116, 0.14) 0%, transparent 40%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-  border: 1px solid #cbbca0;
-  border-left: 3px solid var(--accent);
-  border-radius: 2px;
-  box-shadow:
-    0 4px 14px rgba(56, 38, 18, 0.10),
-    inset 0 0 18px rgba(138, 110, 72, 0.08);
-  color: #4a3c2f;
+  margin: 20px 0 24px;
+  padding: 22px 56px;
+  background: transparent;
+  border: 0 solid transparent;
+  border-image-source: url("ui/letter-box.png");
+  border-image-slice: 68 88 68 88 fill;
+  border-image-width: 34px 44px;
+  border-image-repeat: stretch round;
+  filter: drop-shadow(0 5px 14px rgba(56, 38, 18, 0.14));
+  color: #46382b;
   font-family: var(--font-serif);
   font-size: 16px;
   line-height: 1.9;
-}
-article blockquote::after {
-  content: '✦';
-  position: absolute;
-  top: 8px;
-  right: 12px;
-  font-size: 11px;
-  color: var(--gold-soft);
-  opacity: 0.85;
-  pointer-events: none;
 }
 article blockquote p:last-child { margin-bottom: 0; }
 
@@ -820,24 +759,27 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
 }
 .masthead h1 {
   font-family: var(--font-disp);
-  font-size: clamp(24px, 3.6vw, 38px);
+  font-size: clamp(22px, 3.3vw, 34px);
   font-weight: 700;
   letter-spacing: 3.5px;
   margin: 0 auto;
   color: #f8efdf;
-  background: linear-gradient(180deg, #6e351c 0%, var(--accent) 55%, var(--accent-dark) 100%);
-  padding: 10px 30px;
+  background: transparent;
+  padding: 15px 68px;
+  width: auto;
+  min-width: 0;
   display: inline-block;
   text-transform: uppercase;
   line-height: 1.15;
-  border: 1px solid #b59259;
-  box-shadow:
-    inset 0 0 0 2px rgba(235, 208, 158, 0.35),
-    0 4px 12px rgba(56, 32, 16, 0.18);
+  border: 0 solid transparent;
+  border-image-source: url("ui/btn-mahogany.png");
+  border-image-slice: 28 98 28 98 fill;
+  border-image-width: 16px 56px;
+  border-image-repeat: stretch;
+  text-shadow: 0 1px 3px rgba(26, 10, 4, 0.6);
+  filter: drop-shadow(0 5px 12px rgba(48, 26, 12, 0.24));
   max-width: 100%;
 }
-.masthead h1::before,
-.masthead h1::after { display: none; }
 
 .masthead-sub {
   font-family: var(--font-serif);
@@ -863,13 +805,14 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
 
 .np-headline {
   margin-bottom: 24px;
-  padding: 20px 22px;
-  background: #eee4d1;
-  border: 1px solid #cbbca0;
-  box-shadow:
-    0 4px 14px rgba(56, 38, 18, 0.08),
-    inset 0 0 24px rgba(145, 118, 78, 0.08);
-  border-radius: 2px;
+  padding: 26px 54px;
+  background: transparent;
+  border: 0 solid transparent;
+  border-image-source: url("ui/letter-box.png");
+  border-image-slice: 68 88 68 88 fill;
+  border-image-width: 34px 44px;
+  border-image-repeat: stretch round;
+  filter: drop-shadow(0 6px 16px rgba(56, 38, 18, 0.14));
 }
 .np-hl-main {
   display: flex;
@@ -934,17 +877,24 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
   font-family: var(--font-serif);
   font-size: 13px;
   color: #f8efdf;
-  background: linear-gradient(180deg, #6e351c 0%, var(--accent) 100%);
-  border: 1px solid #a88754;
-  border-radius: 3px;
-  padding: 4px 14px;
+  background: transparent;
+  border: 0 solid transparent;
+  border-image-source: url("ui/btn-mahogany.png");
+  border-image-slice: 28 98 28 98 fill;
+  border-image-width: 9px 32px;
+  border-image-repeat: stretch;
+  padding: 7px 36px;
   text-decoration: none;
   font-weight: 600;
   letter-spacing: 0.8px;
-  box-shadow: inset 0 0 0 1px rgba(235, 208, 158, 0.3);
-  transition: filter 0.15s;
+  text-shadow: 0 1px 2px rgba(30, 12, 4, 0.55);
+  filter: drop-shadow(0 3px 6px rgba(48, 26, 12, 0.24));
+  transition: filter 0.15s, transform 0.12s;
 }
-.np-hl-text .read-more:hover { filter: brightness(1.12); color: #fff8eb; }
+.np-hl-text .read-more:hover {
+  filter: brightness(1.12) drop-shadow(0 4px 8px rgba(48, 26, 12, 0.32));
+  color: #fff8eb;
+}
 
 /* 报纸分隔线 */
 .np-section-rule {
@@ -982,24 +932,26 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
   margin-bottom: 18px;
 }
 .np-story {
-  background: #f0e7d6;
-  background-image: none;
-  padding: 14px;
+  max-width: none;
+  margin: 0;
+  background: transparent;
+  padding: 18px 18px 16px;
   display: flex;
   flex-direction: row;
   align-items: flex-start;
   gap: 11px;
-  border: 1px solid #cfc1a5;
-  border-radius: 2px;
+  border: 0 solid transparent;
+  border-image-source: url("ui/card-frame.png");
+  border-image-slice: 142 fill;
+  border-image-width: 24px;
+  border-image-repeat: stretch;
   overflow: visible;
-  box-shadow: 0 2px 8px rgba(56, 38, 18, 0.06);
-  transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+  filter: drop-shadow(0 3px 8px rgba(56, 38, 18, 0.11));
+  transition: transform 0.16s, filter 0.16s;
 }
-.np-story::before { display: none; }
 .np-story:hover {
-  transform: translateY(-1px);
-  border-color: var(--gold);
-  box-shadow: 0 5px 14px rgba(56, 38, 18, 0.11);
+  transform: translateY(-2px);
+  filter: drop-shadow(0 6px 14px rgba(56, 38, 18, 0.18));
 }
 
 .np-card-img-wrap {
@@ -1082,29 +1034,23 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
 .newspaper[data-tmpl="1"] .masthead h1 {
   background: transparent;
   color: var(--text-head);
-  border: none;
-  border-top: 3px double var(--accent);
-  border-bottom: 3px double var(--accent);
-  box-shadow: none;
-  padding: 10px 28px;
-  letter-spacing: 5px;
+  border-image-source: url("ui/ribbon-h1.png");
+  border-image-slice: 20 170 36 170 fill;
+  border-image-width: 14px 96px 24px 96px;
+  padding: 14px 104px 24px;
+  letter-spacing: 4px;
+  text-shadow: none;
 }
-.newspaper[data-tmpl="1"] .masthead h1::before,
-.newspaper[data-tmpl="1"] .masthead h1::after { color: var(--gold); }
 .newspaper[data-tmpl="1"] .np-grid { grid-template-columns: repeat(2, 1fr); }
 .newspaper[data-tmpl="1"] .np-card-img-wrap { width: 70px; height: 92px; }
 .newspaper[data-tmpl="1"] .np-story h3 { font-size: 15.5px; }
 .newspaper[data-tmpl="1"] .np-story p { font-size: 13px; line-height: 1.7; -webkit-line-clamp: 6; }
 
 .newspaper[data-tmpl="2"] .masthead h1 {
-  background: linear-gradient(180deg, #3a2b22 0%, #271d17 100%);
-  color: #f0dba9;
-  font-size: clamp(22px, 3vw, 31px);
-  letter-spacing: 6px;
-  padding: 10px 30px;
-  border: 1px solid #b59259;
-  outline: 2px solid #7d6342;
-  outline-offset: 3px;
+  color: #f3dfaf;
+  font-size: clamp(20px, 2.9vw, 30px);
+  letter-spacing: 5px;
+  padding: 15px 68px;
 }
 .newspaper[data-tmpl="2"] .np-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .newspaper[data-tmpl="2"] .np-story { padding: 11px; gap: 9px; }
@@ -1141,12 +1087,16 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
   background: #e6dac2;
 }
 .gallery-tab.active {
-  background: linear-gradient(180deg, #6e351c 0%, var(--accent) 55%, var(--accent-dark) 100%);
+  background: transparent;
   color: #f8efdf;
-  border-color: #a88754;
-  box-shadow:
-    inset 0 0 0 1px rgba(235, 208, 158, 0.35),
-    0 2px 6px rgba(56, 28, 12, 0.22);
+  border: 0 solid transparent;
+  border-image-source: url("ui/btn-mahogany.png");
+  border-image-slice: 28 98 28 98 fill;
+  border-image-width: 8px 26px;
+  border-image-repeat: stretch;
+  padding: 5px 28px;
+  text-shadow: 0 1px 2px rgba(30, 12, 4, 0.5);
+  filter: drop-shadow(0 2px 5px rgba(56, 28, 12, 0.24));
 }
 .gallery-panel { display: none; }
 .gallery-panel.active { display: block; }
@@ -1260,11 +1210,14 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
 .signature-section {
   display: flex;
   justify-content: center;
-  padding: 20px 12px;
-  background: #eee4d1;
-  border: 1px solid #cbbca0;
-  box-shadow: inset 0 0 24px rgba(145, 118, 78, 0.09);
-  border-radius: 2px;
+  padding: 24px 46px;
+  background: transparent;
+  border: 0 solid transparent;
+  border-image-source: url("ui/letter-box.png");
+  border-image-slice: 68 88 68 88 fill;
+  border-image-width: 30px 38px;
+  border-image-repeat: stretch round;
+  filter: drop-shadow(0 4px 10px rgba(56, 38, 18, 0.11));
 }
 .signature-fig { margin: 0; text-align: center; }
 .signature-fig img {
@@ -1312,11 +1265,14 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
 
 /* 时装区块 */
 .costume-section {
-  background: #eee4d1;
-  border: 1px solid #cbbca0;
-  border-radius: 2px;
-  padding: 14px 16px;
-  box-shadow: inset 0 0 20px rgba(145, 118, 78, 0.07);
+  background: transparent;
+  border: 0 solid transparent;
+  border-image-source: url("ui/letter-box.png");
+  border-image-slice: 68 88 68 88 fill;
+  border-image-width: 28px 36px;
+  border-image-repeat: stretch round;
+  padding: 20px 44px;
+  filter: drop-shadow(0 4px 10px rgba(56, 38, 18, 0.11));
 }
 .costume-layout {
   display: flex;
@@ -1365,13 +1321,14 @@ article li:has(.item-inline-img) { overflow: hidden; }
 .item-card {
   display: flex;
   gap: 16px;
-  padding: 14px 16px;
-  background: #eee4d1;
-  border: 1px solid #cbbca0;
-  border-radius: 2px;
-  box-shadow:
-    0 2px 8px rgba(56, 38, 18, 0.06),
-    inset 0 0 14px rgba(145, 118, 78, 0.06);
+  padding: 18px 40px;
+  background: transparent;
+  border: 0 solid transparent;
+  border-image-source: url("ui/letter-box.png");
+  border-image-slice: 68 88 68 88 fill;
+  border-image-width: 24px 32px;
+  border-image-repeat: stretch round;
+  filter: drop-shadow(0 4px 10px rgba(56, 38, 18, 0.12));
 }
 .item-card-img {
   flex-shrink: 0;
@@ -1439,23 +1396,25 @@ article li:has(.item-inline-img) { overflow: hidden; }
 .cover-hint { margin-top: 24px; }
 .cover-hint a {
   display: inline-block;
-  padding: 10px 28px;
-  background: linear-gradient(180deg, #6e351c 0%, var(--accent) 55%, var(--accent-dark) 100%);
+  padding: 12px 48px;
+  background: transparent;
   color: #f8efdf;
   text-decoration: none;
   font-family: var(--font-serif);
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 600;
   letter-spacing: 1.5px;
-  border: 1px solid #b59259;
-  border-radius: 4px;
-  box-shadow:
-    inset 0 0 0 1.5px rgba(235, 208, 158, 0.38),
-    0 4px 12px rgba(56, 28, 12, 0.24);
+  border: 0 solid transparent;
+  border-image-source: url("ui/btn-mahogany.png");
+  border-image-slice: 28 98 28 98 fill;
+  border-image-width: 12px 40px;
+  border-image-repeat: stretch;
+  text-shadow: 0 1px 2px rgba(30, 12, 4, 0.55);
+  filter: drop-shadow(0 4px 10px rgba(56, 28, 12, 0.28));
   transition: filter 0.18s, transform 0.12s;
 }
 .cover-hint a:hover {
-  filter: brightness(1.12);
+  filter: brightness(1.12) drop-shadow(0 6px 14px rgba(56, 28, 12, 0.34));
   color: #fff9ee;
   transform: translateY(-1px);
 }
@@ -1505,19 +1464,33 @@ html[data-theme="classic"] .px-orb-bar.cur.act {
   border-color: var(--gold);
 }
 
-/* 圆环展开面板：羊皮纸目录信笺（浅色版改用柔和纸张浮现，不用像素步进黑幕遮挡） */
+/* 真实 3D 手绘剪纸骰子画布：经典版显示 Canvas 并隐藏原 SVG，像素版完全不受影响 */
+html[data-theme="classic"] #pxDieSvg { display: none !important; }
+html[data-theme="classic"] #pxDieCanvas {
+  display: block !important;
+  width: 100%;
+  height: 100%;
+}
+html[data-theme="classic"] body.px-shut .px-die .px-die-3d {
+  animation: none !important;
+}
+
+/* 圆环展开面板：手绘九宫格羊皮纸目录信笺 */
 @keyframes classic-panel-in {
   from { opacity: 0; transform: translateX(-8px); }
   to   { opacity: 1; transform: none; }
 }
 html[data-theme="classic"] .px-panel {
   font-family: var(--font-serif);
-  background: var(--orb-panel-bg);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  box-shadow:
-    0 12px 30px rgba(46, 30, 14, 0.22),
-    inset 0 0 24px rgba(150, 122, 82, 0.08);
+  background: transparent;
+  border: 0 solid transparent;
+  border-image-source: url("ui/card-frame.png");
+  border-image-slice: 142 fill;
+  border-image-width: 28px;
+  border-image-repeat: stretch;
+  padding: 12px 14px 14px;
+  box-shadow: none;
+  filter: drop-shadow(0 12px 24px rgba(46, 30, 14, 0.24));
 }
 html[data-theme="classic"] .px-panel.in {
   animation: classic-panel-in 0.22s ease-out both;
@@ -1571,37 +1544,29 @@ html[data-theme="classic"] .px-die-cap {
   text-shadow: 0 1px 0 rgba(255, 250, 238, 0.85);
 }
 
-/* 官方原文对照按钮与抽屉 */
+/* 官方原文对照按钮（手绘九宫格栗褐鎏金按钮）与抽屉 */
 html[data-theme="classic"] .ofc-open {
   font-family: var(--font-serif);
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 1px;
-  padding: 6px 18px;
-  background: linear-gradient(180deg, #6e351c 0%, var(--accent) 55%, var(--accent-dark) 100%);
+  padding: 8px 40px;
+  background: transparent;
   color: #f8efdf;
-  border: 1px solid #b59259;
-  border-radius: 4px;
-  box-shadow:
-    inset 0 0 0 1px rgba(235, 208, 158, 0.35),
-    0 2px 6px rgba(56, 28, 12, 0.18);
-  transition: filter 0.16s;
-}
-html[data-theme="classic"] .ofc-open::before {
-  content: '✦ ';
-  color: var(--gold-soft);
-  font-size: 11px;
-}
-html[data-theme="classic"] .ofc-open::after {
-  content: ' ✦';
-  color: var(--gold-soft);
-  font-size: 11px;
+  border: 0 solid transparent;
+  border-image-source: url("ui/btn-mahogany.png");
+  border-image-slice: 28 98 28 98 fill;
+  border-image-width: 10px 34px;
+  border-image-repeat: stretch;
+  text-shadow: 0 1px 2px rgba(30, 12, 4, 0.55);
+  filter: drop-shadow(0 3px 6px rgba(56, 28, 12, 0.24));
+  transition: filter 0.16s, transform 0.12s;
 }
 html[data-theme="classic"] .ofc-open:hover {
-  filter: brightness(1.12);
+  filter: brightness(1.12) drop-shadow(0 4px 9px rgba(56, 28, 12, 0.32));
   color: #fff9ee;
-  border-color: #e0c389;
 }
+html[data-theme="classic"] .ofc-open:active { transform: translateY(1px); }
 html[data-theme="classic"] .ofc-drawer {
   background: var(--paper);
   border-left: 1px solid var(--border);
@@ -1649,10 +1614,12 @@ html[data-theme="classic"].px-embed .content {
 }
 html[data-theme="classic"].px-embed article {
   border: none;
+  border-image: none;
+  background: var(--paper);
+  filter: none;
   box-shadow: none;
   padding: 12px 14px 28px;
 }
-html[data-theme="classic"].px-embed article::before { display: none; }
 
 /* === 像素版专属装饰：经典版隐藏 === */
 .px-edge, .px-coord { display: none; }
@@ -1692,18 +1659,21 @@ article img, .newspaper img, .char-gallery img, #lbImg { image-rendering: auto; 
     padding: 16px 12px 64px;
   }
   article {
-    padding: 24px 20px 30px;
-    box-shadow:
-      inset 0 0 32px rgba(145, 118, 78, 0.08),
-      0 6px 20px rgba(48, 32, 16, 0.12);
+    padding: 32px 26px 36px;
+    border-image-width: 44px;
+    filter: drop-shadow(0 6px 16px rgba(48, 32, 16, 0.14));
   }
-  article::before { inset: 7px; background-size: 16px 16px; }
-  article h1 { font-size: 21px; padding: 10px 22px; letter-spacing: 1px; max-width: 100%; }
-  article h1::before, article h1::after { display: none; }
+  article h1 {
+    font-size: 19px;
+    padding: 10px 58px 16px;
+    letter-spacing: 1px;
+    min-width: 0;
+    border-image-width: 10px 54px 16px 54px;
+  }
   article h2 { font-size: 19px; }
   article h3 { font-size: 16px; }
   article h4 { font-size: 14.5px; }
-  article blockquote { margin: 16px 0; padding: 14px 18px; font-size: 15px; }
+  article blockquote { margin: 16px 0; padding: 16px 32px; font-size: 15px; border-image-width: 24px 28px; }
   article table { font-size: 13px; }
   article th, article td { padding: 6px 8px; }
   article ul, article ol { padding-left: 20px; }
@@ -1713,12 +1683,12 @@ article img, .newspaper img, .char-gallery img, #lbImg { image-rendering: auto; 
   .site-title small { display: none; }
   .header-search { max-width: 150px; }
   #searchInput { font-size: 13px; padding: 5px 9px; }
-  .theme-switch { font-size: 12px; padding: 5px 10px; }
+  .theme-switch { font-size: 12px; padding: 5px 22px; border-image-width: 6px 20px; }
 
-  .masthead h1 { font-size: 20px; padding: 7px 16px; letter-spacing: 2px; }
+  .masthead h1 { font-size: 18px; padding: 10px 42px; letter-spacing: 2px; border-image-width: 12px 38px; }
   .masthead-sub { font-size: 12px; letter-spacing: 3px; }
   .masthead-meta { font-size: 11px; padding: 5px 4px; }
-  .np-headline { padding: 14px; }
+  .np-headline { padding: 18px 28px; border-image-width: 24px 28px; }
   .np-hl-main { align-items: flex-start; gap: 14px; }
   .np-hl-img { width: 116px; min-height: 156px; height: auto; }
   .np-grid,
@@ -1733,7 +1703,7 @@ article img, .newspaper img, .char-gallery img, #lbImg { image-rendering: auto; 
   .item-fig img { max-height: 70px; }
   .scene-fig img { max-height: 130px; }
   .item-inline-img { width: 54px; height: 54px; margin-right: 10px; }
-  .item-card { flex-direction: column; }
+  .item-card { flex-direction: column; padding: 16px 28px; border-image-width: 20px 24px; }
   .item-card-img { width: 100%; height: auto; max-height: 180px; }
 }
 

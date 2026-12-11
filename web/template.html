@@ -84,6 +84,7 @@
       document.getElementById('cssPixel').disabled = (next !== 'pixel');
       document.getElementById('cssClassic').disabled = (next !== 'classic');
       updateSwitchLabel();
+      window.dispatchEvent(new Event('wiki-theme-change'));
     });
     updateSwitchLabel();
 
@@ -269,10 +270,10 @@
       });
       html += '</div></div>';
 
-      /* D20：SVG 每帧由下方脚本按真实二十面体投影绘制 */
+      /* D20：像素版用 SVG 投影绘制，经典版由 die3d.js 用真实 3D 手绘剪纸贴图绘制 */
       html += '<div class="px-orb-hub">'
         + '<div class="px-die" id="pxDie" role="button" tabindex="0" aria-label="今日报纸：掷骰随机跳转词条">'
-        + '<div class="px-die-3d"><svg viewBox="0 0 200 200" id="pxDieSvg" aria-hidden="true"></svg></div>'
+        + '<div class="px-die-3d"><svg viewBox="0 0 200 200" id="pxDieSvg" aria-hidden="true"></svg><canvas class="px-die-canvas" id="pxDieCanvas" style="display:none" aria-hidden="true"></canvas></div>'
         + '</div><div class="px-die-cap" id="pxDieCap"></div></div>';
       html += '<svg class="px-lead" id="pxLead" aria-hidden="true"></svg>'
         + '<div class="px-panel" id="pxPanel" role="menu" hidden></div>';
@@ -383,9 +384,11 @@
         closeFans();
         document.body.classList.add('px-shut');
         orb.querySelectorAll('.px-orb-bar.act').forEach(b => b.classList.remove('act'));
+        if (typeof renderDie === 'function') setTimeout(() => renderDie(qCur), 80);
       }
       function expandOrb() {
         document.body.classList.remove('px-shut');
+        if (typeof renderDie === 'function') setTimeout(() => renderDie(qCur), 80);
       }
       /* 词条跳转：先收缩菜单（可见挤压动画），再导航 */
       function goHref(h) {
@@ -538,9 +541,30 @@
       /* ── D20 掷骰 → 今日报纸（骰子为报纸唯一入口；报纸每次加载随机换一批） ── */
       const die = orb.querySelector('#pxDie');
       const dieSvg = orb.querySelector('#pxDieSvg');
+      const dieCanvas = orb.querySelector('#pxDieCanvas');
       const cap = orb.querySelector('#pxDieCap');
       const rootUrl = (document.getElementById('cssPixel').getAttribute('href') || '').replace(/pixel\.css$/, '');
       let rolling = false;
+      let paperDie = null;
+      let paperDieLoading = false;
+      function ensurePaperDie() {
+        if (paperDie || paperDieLoading || !dieCanvas) return;
+        if (window.createPaperDie3D) {
+          paperDie = window.createPaperDie3D(dieCanvas, rootUrl, () => renderDie(qCur));
+          return;
+        }
+        paperDieLoading = true;
+        const s = document.createElement('script');
+        s.src = rootUrl + 'die3d.js';
+        s.onload = () => {
+          paperDieLoading = false;
+          if (window.createPaperDie3D) {
+            paperDie = window.createPaperDie3D(dieCanvas, rootUrl, () => renderDie(qCur));
+            renderDie(qCur);
+          }
+        };
+        document.head.appendChild(s);
+      }
 
       /* ── 真实二十面体：顶点 = (0,±1,±φ) 的循环排列；棱长 2 的三元组即面。
          世界坐标 x 右 / y 上 / z 朝观者；四元数存姿态，每帧投影（弱透视）+ 背面剔除 + 左上光照 ── */
@@ -590,6 +614,14 @@
       let qCur = faceQuat(20);
       const S0 = 86 / Math.max(...V.map(v => { const r = qRot(qCur, v); return Math.hypot(r[0], r[1]); }));
       function renderDie(q) {
+        qCur = q;
+        if (currentTheme() === 'classic') {
+          ensurePaperDie();
+          if (paperDie) {
+            paperDie.render(q, F, V, die.classList.contains('gold'), document.body.classList.contains('px-shut'));
+            return;
+          }
+        }
         const P = V.map(v => {
           const r = qRot(q, v), k = CAM / (CAM - r[2]);
           return (100 + S0 * k * r[0]).toFixed(1) + ',' + (100 - S0 * k * r[1]).toFixed(1);
@@ -615,16 +647,20 @@
             + ` opacity="${Math.min(1, (n[2] - 0.2) * 2.5).toFixed(2)}" font-size="24" text-anchor="middle" dominant-baseline="central"${f.num === 6 || f.num === 9 ? ' text-decoration="underline"' : ''}>${f.num}</text>`;   /* 6/9 加下划线，同真骰 */
         });
         dieSvg.innerHTML = `<g stroke-width="1.2" stroke-linejoin="round">${polys}</g>${nums}`;
-        qCur = q;
       }
       renderDie(qCur);
-      /* 展开态闲置：绕倾斜世界轴缓慢自转显出立体感；掷骰中 / 收缩态（CSS 平面转）/ 减少动态时不转 */
+      window.addEventListener('wiki-theme-change', () => renderDie(qCur));
+      window.addEventListener('resize', () => { if (currentTheme() === 'classic') renderDie(qCur); });
+      /* 展开态闲置：绕倾斜世界轴缓慢自转显出立体感；经典版收缩态亦保持柔和真 3D 自转 */
       const IDLE_AXIS = norm([0.35, 1, 0.15]), IDLE_W = Math.PI * 2 / 24000;   /* 24s 一圈 */
       if (!reduceMotion) {
         let idleT = performance.now();
         (function idle(now) {
           const dt = Math.min(64, now - idleT); idleT = now;
-          if (!rolling && !document.body.classList.contains('px-shut')) renderDie(qMul(qAxis(IDLE_AXIS, IDLE_W * dt), qCur));
+          const shut = document.body.classList.contains('px-shut');
+          if (!rolling && (!shut || currentTheme() === 'classic')) {
+            renderDie(qMul(qAxis(IDLE_AXIS, IDLE_W * (shut ? 1.5 : 1) * dt), qCur));
+          }
           requestAnimationFrame(idle);
         })(idleT);
       }
@@ -634,6 +670,7 @@
       }
       function land(final) {
         die.classList.add('gold');
+        renderDie(qCur);
         /* 落定后才出现「今日报纸」内容 */
         cap.textContent = (final === 20 ? '暴雨将至 · NO.' : '今日报纸 · NO.') + final;
         cap.classList.add('on');
