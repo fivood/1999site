@@ -23,8 +23,8 @@
 - build 时若 raw 文本存在，生成 `/official/<目录>/<文件>.html` 原文页与 `official/index.html` 目录，导航多一个「官方」分组；
   词条按 front matter 的 `sources` / `raw_files` 解析出原文（区间写法 `X-01 ~ X-20`、`X-01..08`、相邻两项同前缀均可），
   页面顶部出现「原文对照」按钮，右侧抽屉 iframe 载入原文；剧情概要页正文里的原文代号与“第 N 节 / 间章·第 N 节”自动变成对照链接。
-- CI 有 secret `RAW_REPO_TOKEN`（对 1999wiki-raw 只读的 fine-grained token）才拉原文；没有就照常构建、不生成原文页。
-- **/official/* 必须由 Cloudflare Access 保护**（全文剧本不公开），原文不进 `search.json`。先配好 Access 再加 token。
+- CI 用 secret `RAW_REPO_KEY`（1999wiki-raw 的只读部署密钥私钥，不过期）拉原文；没配或拉取失败就照常构建、不生成原文页。
+- **/official/* 必须由 Cloudflare Access 保护**（全文剧本不公开），原文不进 `search.json`。先配好 Access 再加密钥（已于 2026-12-11 配好 Access）。
 
 ### Web 双主题（重要）
 

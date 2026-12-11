@@ -21,18 +21,19 @@ jobs:
   build-deploy:
     runs-on: ubuntu-latest
     env:
-      RAW_REPO_TOKEN: ${{ secrets.RAW_REPO_TOKEN }}
+      RAW_REPO_KEY: ${{ secrets.RAW_REPO_KEY }}
     steps:
       - uses: actions/checkout@v5
 
-      # 官方原文（私有仓库 fivood/1999wiki-raw）：有 RAW_REPO_TOKEN 才拉，拉到后并入 raw/，
-      # 构建出受 Cloudflare Access 保护的 /official/ 原文页；没配 secret 时跳过，站点照常构建
+      # 官方原文（私有仓库 fivood/1999wiki-raw）：用只读部署密钥 RAW_REPO_KEY 拉取，并入 raw/，
+      # 构建出受 Cloudflare Access 保护的 /official/ 原文页；没配密钥或拉取失败时跳过，站点照常构建
       - name: Checkout raw text (private)
-        if: ${{ env.RAW_REPO_TOKEN != '' }}
+        if: ${{ env.RAW_REPO_KEY != '' }}
+        continue-on-error: true
         uses: actions/checkout@v5
         with:
           repository: fivood/1999wiki-raw
-          token: ${{ secrets.RAW_REPO_TOKEN }}
+          ssh-key: ${{ secrets.RAW_REPO_KEY }}
           path: _rawtext
       - name: Merge raw text into raw/
         if: ${{ hashFiles('_rawtext/README.md') != '' }}
