@@ -25,14 +25,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # 官方原文（私有仓库 fivood/1999wiki-raw）：用只读部署密钥 RAW_REPO_KEY 拉取，并入 raw/，
+      # 官方原文（私有仓库 fivood/1999site-raw）：用只读部署密钥 RAW_REPO_KEY 拉取，并入 raw/，
       # 构建出受 Cloudflare Access 保护的 /official/ 原文页；没配密钥或拉取失败时跳过，站点照常构建
       - name: Checkout raw text (private)
         if: ${{ env.RAW_REPO_KEY != '' }}
         continue-on-error: true
         uses: actions/checkout@v5
         with:
-          repository: fivood/1999wiki-raw
+          repository: fivood/1999site-raw
           ssh-key: ${{ secrets.RAW_REPO_KEY }}
           path: _rawtext
       - name: Merge raw text into raw/

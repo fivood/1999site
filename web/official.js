@@ -2,7 +2,7 @@
  * 官方原文：把 raw/ 下的剧情与对白文本渲染成 /official/ 下的对照页，
  * 并为剧情概要页解析出对应的原文列表（供“原文对照”抽屉使用）。
  *
- * 原文文本不入本仓库（.gitignore），线上构建时从私有仓库 fivood/1999wiki-raw 拉取；
+ * 原文文本不入本仓库（.gitignore），线上构建时从私有仓库 fivood/1999site-raw 拉取；
  * 拉不到时 scanOfficial() 返回空，站点照常构建，只是没有原文页。
  * /official/* 由 Cloudflare Access 保护；原文不进 search.json。
  */

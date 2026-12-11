@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 把 raw/ 下的剧情与对白文本（.md）同步到私有仓库 fivood/1999wiki-raw 的本地克隆。
+ * 把 raw/ 下的剧情与对白文本（.md）同步到私有仓库 fivood/1999site-raw 的本地克隆。
  * 用法：node web/raw-sync.js <克隆目录>   然后在克隆目录里 git add/commit/push。
  * 只复制、覆盖，不删除目标里多出的文件。目录表与 web/official.js 共用。
  */
@@ -10,7 +10,7 @@ const { TEXT_DIRS } = require('./official');
 
 const target = process.argv[2];
 if (!target || !fs.existsSync(path.join(target, '.git'))) {
-  console.error('用法：node web/raw-sync.js <1999wiki-raw 的本地克隆目录>');
+  console.error('用法：node web/raw-sync.js <1999site-raw 的本地克隆目录>');
   process.exit(1);
 }
 const RAW = path.join(__dirname, '..', 'raw');

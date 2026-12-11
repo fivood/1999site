@@ -18,12 +18,12 @@
 
 ### 官方原文（/official/，私有仓库 + Cloudflare Access）
 
-- raw/ 下的剧情与对白文本（目录表见 `web/official.js` 的 `TEXT_DIRS`）不进本仓库，备份在**私有仓库** `fivood/1999wiki-raw`（本地克隆 `G:\1999wiki-raw`）。
+- raw/ 下的剧情与对白文本（目录表见 `web/official.js` 的 `TEXT_DIRS`）不进本仓库，备份在**私有仓库** `fivood/1999site-raw`（本地克隆 `G:\1999wiki-raw`）。
   入库新剧情后同步：`node web/raw-sync.js G:/1999wiki-raw`，再到克隆目录 commit + push。
 - build 时若 raw 文本存在，生成 `/official/<目录>/<文件>.html` 原文页与 `official/index.html` 目录，导航多一个「官方」分组；
   词条按 front matter 的 `sources` / `raw_files` 解析出原文（区间写法 `X-01 ~ X-20`、`X-01..08`、相邻两项同前缀均可），
   页面顶部出现「原文对照」按钮，右侧抽屉 iframe 载入原文；剧情概要页正文里的原文代号与“第 N 节 / 间章·第 N 节”自动变成对照链接。
-- CI 用 secret `RAW_REPO_KEY`（1999wiki-raw 的只读部署密钥私钥，不过期）拉原文；没配或拉取失败就照常构建、不生成原文页。
+- CI 用 secret `RAW_REPO_KEY`（1999site-raw 的只读部署密钥私钥，不过期）拉原文；没配或拉取失败就照常构建、不生成原文页。
 - **/official/* 必须由 Cloudflare Access 保护**（全文剧本不公开），原文不进 `search.json`。先配好 Access 再加密钥（已于 2026-12-11 配好 Access）。
 
 ### Web 双主题（重要）
