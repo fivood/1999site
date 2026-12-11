@@ -469,3 +469,43 @@ body.px-shut .px-die .px-die-3d { animation: px-die-idle 8s linear infinite; }
 .px-panel-item.cur:hover::before { color: var(--orb-panel-solid); }
 
 body.px-shut .px-panel, body.px-shut .px-lead { display: none; }
+
+/* ── 官方原文对照（两套主题共用，只引用主题变量） ── */
+.ofc-bar { margin: 0 0 18px; }
+.ofc-open {
+  font: inherit; cursor: pointer; padding: 6px 14px;
+  background: var(--bg-elevated); color: var(--text-head, var(--text));
+  border: 1px solid var(--border); letter-spacing: .08em;
+}
+.ofc-open:hover { color: var(--gold); border-color: var(--gold); }
+a.ofc-link { border-bottom: 1px dotted var(--gold); text-decoration: none; }
+.ofc-drawer {
+  position: fixed; top: var(--header-height, 56px); right: 0; bottom: 0; width: min(46vw, 760px);
+  z-index: 900; display: flex; flex-direction: column;
+  background: var(--bg); border-left: 1px solid var(--border); box-shadow: -8px 0 24px rgba(0,0,0,.35);
+}
+.ofc-drawer[hidden] { display: none; }
+.ofc-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border-light); color: var(--text-dim); letter-spacing: .12em; }
+.ofc-head span { flex: 1; }
+.ofc-head button { font: inherit; cursor: pointer; background: none; border: 1px solid var(--border-light); color: var(--text); padding: 2px 8px; }
+.ofc-body { flex: 1; display: flex; min-height: 0; }
+.ofc-list { width: 190px; flex-shrink: 0; overflow-y: auto; border-right: 1px solid var(--border-light); padding: 6px 0; }
+.ofc-drawer:not(.list-open) .ofc-list { display: none; }
+.ofc-group { padding: 8px 12px 4px; font-size: 12px; color: var(--text-dim); }
+.ofc-item { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; cursor: pointer; background: none; border: 0; color: var(--text); padding: 4px 12px; }
+.ofc-item:hover, .ofc-item.act { color: var(--gold); background: var(--bg-elevated); }
+.ofc-frame { flex: 1; border: 0; width: 100%; background: var(--bg); }
+body.ofc-on .content { padding-right: calc(min(46vw, 760px) + 24px); }
+@media (max-width: 900px) {
+  .ofc-drawer { width: 100vw; }
+  body.ofc-on .content { padding-right: 30px; }
+}
+/* 原文页本身 */
+.ofc-meta { color: var(--text-dim); font-size: 13px; }
+.ofc-pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--border-light); }
+.ofc-index { columns: 3 200px; }
+/* 嵌入抽屉时去掉站点外框 */
+.px-embed .site-header, .px-embed .px-orb, .px-embed .sidebar, .px-embed .px-edge, .px-embed .px-coord,
+.px-embed .page-footer, .px-embed #lb { display: none !important; }
+.px-embed .layout { padding-top: 0 !important; }
+.px-embed .content, .px-embed body.px-shut .content { margin-left: 0 !important; padding: 14px 18px 40px !important; }

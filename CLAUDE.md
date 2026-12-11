@@ -16,6 +16,16 @@
 只改 wiki 时仍可单跑 `node web/build.js`。3D 站子路径唯一来源 `site/site-base.mjs`。
 部署：根 `.github/workflows/deploy.yml`，push main → Cloudflare Pages 项目 `1999site`（需本仓库配 CF secrets）。
 
+### 官方原文（/official/，私有仓库 + Cloudflare Access）
+
+- raw/ 下的剧情与对白文本（目录表见 `web/official.js` 的 `TEXT_DIRS`）不进本仓库，备份在**私有仓库** `fivood/1999wiki-raw`（本地克隆 `G:\1999wiki-raw`）。
+  入库新剧情后同步：`node web/raw-sync.js G:/1999wiki-raw`，再到克隆目录 commit + push。
+- build 时若 raw 文本存在，生成 `/official/<目录>/<文件>.html` 原文页与 `official/index.html` 目录，导航多一个「官方」分组；
+  词条按 front matter 的 `sources` / `raw_files` 解析出原文（区间写法 `X-01 ~ X-20`、`X-01..08`、相邻两项同前缀均可），
+  页面顶部出现「原文对照」按钮，右侧抽屉 iframe 载入原文；剧情概要页正文里的原文代号与“第 N 节 / 间章·第 N 节”自动变成对照链接。
+- CI 有 secret `RAW_REPO_TOKEN`（对 1999wiki-raw 只读的 fine-grained token）才拉原文；没有就照常构建、不生成原文页。
+- **/official/* 必须由 Cloudflare Access 保护**（全文剧本不公开），原文不进 `search.json`。先配好 Access 再加 token。
+
 ### Web 双主题（重要）
 
 站点有两套**互斥加载**的完整样式表，页头按钮即时切换，`localStorage('wiki-theme')` 记忆：

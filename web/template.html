@@ -20,6 +20,8 @@
       document.documentElement.dataset.theme = theme;
       document.getElementById('cssPixel').disabled = (theme !== 'pixel');
       document.getElementById('cssClassic').disabled = (theme !== 'classic');
+      /* 嵌在“原文对照”抽屉 iframe 里时隐藏站点外框 */
+      if (window.self !== window.top) document.documentElement.classList.add('px-embed');
     })();
   </script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
@@ -697,6 +699,27 @@
       die.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dieTap(); }
       });
+    })();
+  </script>
+  <script>
+    /* 原文对照抽屉：[data-ofc] 打开右侧抽屉并在 iframe 里载入官方原文页 */
+    (function () {
+      var dr = document.getElementById('ofcDrawer');
+      if (!dr) return;
+      var fr = dr.querySelector('.ofc-frame');
+      function open(url) {
+        dr.hidden = false; document.body.classList.add('ofc-on');
+        if (fr.getAttribute('src') !== url) fr.setAttribute('src', url);
+        dr.querySelectorAll('.ofc-item').forEach(function (b) { b.classList.toggle('act', b.dataset.ofc === url); });
+      }
+      function close() { dr.hidden = true; document.body.classList.remove('ofc-on'); }
+      document.addEventListener('click', function (ev) {
+        var t = ev.target.closest('[data-ofc]');
+        if (t) { ev.preventDefault(); open(t.dataset.ofc); if (t.classList.contains('ofc-item') && window.innerWidth < 900) dr.classList.remove('list-open'); return; }
+        if (ev.target.closest('.ofc-close')) close();
+        else if (ev.target.closest('.ofc-list-toggle')) dr.classList.toggle('list-open');
+      });
+      document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !dr.hidden) close(); });
     })();
   </script>
 </body>

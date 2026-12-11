@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const matter = require('gray-matter');
 const { marked } = require('marked');
+const ofc = require('./official');
 
 // sharp 可选：用于把图片像素化（缩小+减色）；未安装时退化为直接复制原图
 let sharp = null;
@@ -630,6 +631,7 @@ function scanWiki(dir, base = '') {
 }
 
 const files = scanWiki(WIKI_DIR);
+const OFC = ofc.loadTitles(ofc.scanOfficial());
 
 // wiki 的 index.md 输出到 contents.html，
 // index.html 留给报纸页（根 URL 默认页）
@@ -712,6 +714,14 @@ function buildNav(currentUrl) {
       html += '</ul></li>';
     }
 
+    html += '</ul></div>';
+  }
+  // 官方原文分组（目录页 + 各目录锚点）
+  if (OFC.length) {
+    const r = relativeRoot(currentUrl), cur = currentUrl.startsWith('official/');
+    html += `<div class="nav-group${cur ? ' current' : ' collapsed'}"><div class="nav-group-title" onclick="this.parentElement.classList.toggle('collapsed')"><span class="arrow">▾</span>官方</div><ul class="nav-list">`;
+    html += `<li><a href="${r}official/index.html" class="${currentUrl === 'official/index.html' ? ' active' : ''}">官方原文目录</a></li>`;
+    for (const d of [...new Set(OFC.map(e => e.rel.split('/')[0]))]) html += `<li><a href="${r}official/index.html#${encodeURIComponent(d)}">${escapeHtml(d)}</a></li>`;
     html += '</ul></div>';
   }
   return html;
@@ -1008,6 +1018,8 @@ function buildStorm() {
 /* ── 构建主流程（async，因图片像素化用了 sharp） ── */
 async function buildAll() {
   const searchDocs = [];
+  const resolveOfc = ofc.makeResolver(OFC);
+  let ofcPages = 0;
 
   for (const file of files) {
     const raw = fs.readFileSync(file.full, 'utf-8');
@@ -1054,13 +1066,20 @@ async function buildAll() {
     // 剧情图行内注入（h3 自动 float-left + {{storyimg:}} 占位符）
     contentHtml = injectStoryImages(contentHtml, storyImgMap);
 
+    // 官方原文对照：按 sources / raw_files 找原文（剧情概要为主，角色页的角色剧情等也适用），注入抽屉并把正文里的原文代号变成链接
+    let ofcHtml = '';
+    if (file.slug !== 'index') {
+      const ents = resolveOfc(parsed.data, file.slug);
+      if (ents.length) { ofcHtml = ofc.drawerHtml(ents, root); contentHtml = ofc.linkCodes(contentHtml, ents, root, file.slug.startsWith('剧情概要/')); ofcPages++; }
+    }
+
     let page = template
       .replace(/\{\{title\}\}/g, escapeHtml(title))
       .replace(/\{\{root\}\}/g, root)
       .replace(/\{\{bodyclass\}\}/g, 'px-shut px-enter')
       .replace(/\{\{nav\}\}/g, navHtml)
       .replace(/\{\{breadcrumbs\}\}/g, breadcrumbs)
-      .replace(/\{\{content\}\}/g, metaBar + gallery + contentHtml);
+      .replace(/\{\{content\}\}/g, metaBar + ofcHtml + gallery + contentHtml);
 
     // 写入
     const outPath = path.join(DIST_DIR, file.url);
@@ -1101,6 +1120,22 @@ async function buildAll() {
     .replace(/\{\{breadcrumbs\}\}/g, '')
     .replace(/\{\{content\}\}/g, coverHtml);
   fs.writeFileSync(path.join(DIST_DIR, 'index.html'), coverPage, 'utf-8');
+
+  /* ── 官方原文页（/official/，Cloudflare Access 保护；不进搜索索引） ── */
+  ofc.buildOfficial(OFC, (body, title, url) => {
+    const page = template
+      .replace(/\{\{title\}\}/g, escapeHtml(title))
+      .replace(/\{\{root\}\}/g, relativeRoot(url))
+      .replace(/\{\{bodyclass\}\}/g, 'px-shut px-enter ofc-doc')
+      .replace(/\{\{nav\}\}/g, buildNav(url))
+      .replace(/\{\{breadcrumbs\}\}/g, '')
+      .replace(/\{\{content\}\}/g, body);
+    const out = path.join(DIST_DIR, url);
+    ensureDir(path.dirname(out));
+    fs.writeFileSync(out, page, 'utf-8');
+  }, DIST_DIR);
+  if (OFC.length) console.log(`   官方原文：${OFC.length} 篇，${ofcPages} 个剧情页可对照`);
+  else console.log('   官方原文：未找到 raw 剧情文本，跳过');
 
   /* ── 写入搜索索引 & 复制静态资源 ── */
   fs.writeFileSync(path.join(DIST_DIR, 'search.json'), JSON.stringify(searchDocs), 'utf-8');
