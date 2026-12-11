@@ -34,12 +34,12 @@
       <input type="text" id="searchInput" placeholder="搜索..." autocomplete="off">
       <div id="searchResults" class="search-results"></div>
     </div>
-    <button id="themeSwitch" class="theme-switch" type="button" aria-label="切换界面主题">经典版</button>
+    <button id="themeSwitch" class="theme-switch" type="button" aria-label="切换界面主题">信笺版</button>
   </header>
 
-  <!-- 像素版专属固定装饰（经典版隐藏） -->
-  <div class="px-edge" aria-hidden="true">REVERSE:1999 — STORY ARCHIVE</div>
-  <div class="px-coord" aria-hidden="true">SIG/1999.12.31 // CH-01 ▚▚▚</div>
+  <!-- 暗夜游戏界面专属角标装饰（信笺版隐藏） -->
+  <div class="px-edge" aria-hidden="true">REVERSE:1999 // SUITCASE ARCHIVE</div>
+  <div class="px-coord" aria-hidden="true">ARCHIVE · 1999.12.31 // CH-01</div>
   <!-- 圆环菜单 + D20 今日报纸（两套主题共用，内容由脚本从侧边栏导航构建；移动端回退侧边栏） -->
   <div id="pxOrb" class="px-orb" aria-label="圆环导航"></div>
 
@@ -83,13 +83,13 @@
   </div>
 
   <script>
-    /* 主题切换（像素版 ⇄ 经典版），localStorage 记忆 */
+    /* 主题切换（暗夜版 ⇄ 信笺版），localStorage 记忆 */
     const themeSwitch = document.getElementById('themeSwitch');
     function currentTheme() {
       return document.documentElement.dataset.theme === 'classic' ? 'classic' : 'pixel';
     }
     function updateSwitchLabel() {
-      themeSwitch.textContent = currentTheme() === 'pixel' ? '经典版' : '像素版';
+      themeSwitch.textContent = currentTheme() === 'pixel' ? '信笺版' : '暗夜版';
     }
     themeSwitch.addEventListener('click', () => {
       const next = currentTheme() === 'pixel' ? 'classic' : 'pixel';
@@ -629,12 +629,10 @@
       const S0 = 86 / Math.max(...V.map(v => { const r = qRot(qCur, v); return Math.hypot(r[0], r[1]); }));
       function renderDie(q) {
         qCur = q;
-        if (currentTheme() === 'classic') {
-          ensurePaperDie();
-          if (paperDie) {
-            paperDie.render(q, F, V, die.classList.contains('gold'), document.body.classList.contains('px-shut'));
-            return;
-          }
+        ensurePaperDie();
+        if (paperDie) {
+          paperDie.render(q, F, V, die.classList.contains('gold'), document.body.classList.contains('px-shut'), currentTheme());
+          return;
         }
         const P = V.map(v => {
           const r = qRot(q, v), k = CAM / (CAM - r[2]);
@@ -664,15 +662,15 @@
       }
       renderDie(qCur);
       window.addEventListener('wiki-theme-change', () => renderDie(qCur));
-      window.addEventListener('resize', () => { if (currentTheme() === 'classic') renderDie(qCur); });
-      /* 展开态闲置：绕倾斜世界轴缓慢自转显出立体感；经典版收缩态亦保持柔和真 3D 自转 */
+      window.addEventListener('resize', () => renderDie(qCur));
+      /* 两套主题在展开态与收缩态均保持柔和真 3D 自转 */
       const IDLE_AXIS = norm([0.35, 1, 0.15]), IDLE_W = Math.PI * 2 / 24000;   /* 24s 一圈 */
       if (!reduceMotion) {
         let idleT = performance.now();
         (function idle(now) {
           const dt = Math.min(64, now - idleT); idleT = now;
           const shut = document.body.classList.contains('px-shut');
-          if (!rolling && (!shut || currentTheme() === 'classic')) {
+          if (!rolling) {
             renderDie(qMul(qAxis(IDLE_AXIS, IDLE_W * (shut ? 1.5 : 1) * dt), qCur));
           }
           requestAnimationFrame(idle);

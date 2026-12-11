@@ -1,13 +1,12 @@
 /* ══════════════════════════════════════════════════════════════
-   经典版（浅色羊皮纸）真实 3D 剪纸风格 D20 骰子渲染器
-   - 仅在 html[data-theme="classic"] 时激活，像素版仍走原 SVG，零干扰
-   - 使用手绘棉纸纹理 (ui/die-paper.png) + 手绘蘸水笔数字图集 (ui/die-nums.png)
-   - 每个可见三角面做 1 级 3D 透视细分（4 子三角形）+ 仿射贴图映射，消除透视畸变
-   - 叠加纸艺折痕高光、暖光/冷紫反光漫射、剪纸外轮廓与柔和投射阴影
+   双主题真实 3D D20 骰子渲染器（Canvas HiDPI）
+   - 浅色信笺版 (classic)：手绘棉纸剪纸模型（die-paper.png + die-nums.png）
+     4 子三角形 3D 透视细分贴图 + 纸艺折痕亮边 + 柔和投射阴影
+   - 深色暗夜版 (pixel/dark)：黑曜石鎏金晶石 / 金属游戏道具模型
+     Blinn-Phong 高光扫光 + 暖金/冷蓝双色菲涅尔边光 + 镌刻鎏金数字 + 呼吸光晕
    ══════════════════════════════════════════════════════════════ */
 (function () {
   const FACE_SIZE = 256;
-  /* 预烘焙三角面顶点（等边三角形，宽 232、高 201，留边防采样越界） */
   const UV0 = [128, 12];   /* 顶角 apex */
   const UV1 = [12, 213];   /* 左下 BL */
   const UV2 = [244, 213];  /* 右下 BR */
@@ -19,7 +18,9 @@
 
   const CAM = 7.2;
   const LIGHT = norm([-0.48, 0.62, 0.88]);
-  const RIM_LIGHT = norm([0.65, -0.55, 0.35]);
+  const RIM_LIGHT = norm([0.68, -0.52, 0.40]);
+  const VIEW_DIR = [0, 0, 1];
+  const HALF_VEC = norm([LIGHT[0] + VIEW_DIR[0], LIGHT[1] + VIEW_DIR[1], LIGHT[2] + VIEW_DIR[2]]);
 
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
@@ -52,7 +53,6 @@
     const denom = (su0 - su2) * (sv1 - sv2) - (su1 - su2) * (sv0 - sv2);
     if (Math.abs(denom) < 1e-6) return;
 
-    /* 轻微外扩 0.45px 防止相邻子三角形抗锯齿缝隙 */
     const cx = (dx0 + dx1 + dx2) / 3;
     const cy = (dy0 + dy1 + dy2) / 3;
     const exp = (x, y) => {
@@ -82,36 +82,32 @@
     ctx.restore();
   }
 
-  /* 用手绘棉纸纹理 + 手绘数字预烘焙单个三角面 */
+  /* 浅色信笺版：预烘焙手绘棉纸 + 手绘数字面 */
   function bakeFaceCanvas(paperImg, numsAtlas, num, goldAtlas) {
     const cv = document.createElement('canvas');
     cv.width = FACE_SIZE;
     cv.height = FACE_SIZE;
     const ctx = cv.getContext('2d');
 
-    /* 把 die-paper.png 的绘制三角精确映射到 (UV0, UV1, UV2) */
     drawTexturedTri(
       ctx, paperImg,
       UV0[0], UV0[1], UV1[0], UV1[1], UV2[0], UV2[1],
       SRC_APEX[0], SRC_APEX[1], SRC_BL[0], SRC_BL[1], SRC_BR[0], SRC_BR[1]
     );
 
-    /* 外扩几像素背景色避免边缘采样透明 */
     ctx.save();
     ctx.globalCompositeOperation = 'destination-over';
     ctx.fillStyle = '#efe5d1';
     ctx.fillRect(0, 0, FACE_SIZE, FACE_SIZE);
     ctx.restore();
 
-    /* 贴上手绘蘸水笔数字（居中落在三角内心附近） */
     if (num >= 1 && num <= 20 && numsAtlas) {
       const col = (num - 1) % 5;
       const row = Math.floor((num - 1) / 5);
       const cell = 160;
       const src = goldAtlas || numsAtlas;
       const drawSize = num >= 10 ? 94 : 90;
-      const cx = 128;
-      const cy = 148;
+      const cx = 128, cy = 148;
       ctx.save();
       if (goldAtlas) {
         ctx.shadowColor = 'rgba(204, 146, 42, 0.55)';
@@ -148,9 +144,9 @@
     let paperImg = null;
     let numsImg = null;
     let goldAtlas = null;
-    let bakedFaces = null;     /* [1..20] -> canvas */
-    let bakedGold = null;      /* [1..20] -> gold canvas */
-    let bakedBlank = null;     /* 无数字面（收缩态小骰） */
+    let bakedFaces = null;
+    let bakedGold = null;
+    let bakedBlank = null;
     let loaded = false;
     let loading = false;
 
@@ -180,7 +176,6 @@
       numsImg.src = rootUrl + 'ui/die-nums.png';
     }
 
-    /* 为每个面预计算一致的 (apex, BL, BR) 顶点索引，保证数字永不镜像 */
     const orderedCache = new WeakMap();
     function getOrderedVerts(f, V) {
       let ord = orderedCache.get(f);
@@ -193,8 +188,156 @@
       return ord;
     }
 
-    function render(q, F, V, isGold, isShut) {
-      ensureLoaded();
+    /* ── 深色暗夜版：黑曜石鎏金晶石 3D 渲染 ── */
+    function renderObsidian(q, F, V, isGold, isShut, cssW, cssH, R, proj, vis, topFace, normScale, cx, cy) {
+      /* 1) 背后琥珀金神秘学光晕 */
+      const auraR = Math.min(cssW, cssH) * (isGold ? 0.56 : 0.48);
+      const aura = ctx.createRadialGradient(cx, cy, auraR * 0.12, cx, cy, auraR);
+      if (isGold) {
+        aura.addColorStop(0, 'rgba(245, 206, 122, 0.36)');
+        aura.addColorStop(0.55, 'rgba(216, 165, 76, 0.14)');
+        aura.addColorStop(1, 'rgba(216, 165, 76, 0)');
+      } else {
+        aura.addColorStop(0, isShut ? 'rgba(226, 190, 118, 0.16)' : 'rgba(226, 190, 118, 0.20)');
+        aura.addColorStop(0.6, 'rgba(92, 122, 168, 0.08)');
+        aura.addColorStop(1, 'rgba(11, 13, 18, 0)');
+      }
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, cy, auraR, 0, Math.PI * 2);
+      ctx.fill();
+
+      /* 2) 逐面绘制黑曜石金属切面 + 高光扫光 + 内切金饰 + 透视鎏金数字 */
+      for (let m = 0; m < vis.length; m++) {
+        const { f, n, c } = vis[m];
+        const ord = getOrderedVerts(f, V);
+        const p0 = proj(R[ord[0]]), p1 = proj(R[ord[1]]), p2 = proj(R[ord[2]]);
+        const isWin = isGold && f === topFace;
+
+        const lKey = Math.max(0, dot(n, LIGHT));
+        const lRim = Math.max(0, dot(n, RIM_LIGHT));
+        const spec = Math.pow(Math.max(0, dot(n, HALF_VEC)), 22);
+        const fresnel = Math.pow(1 - Math.max(0, n[2]), 2.2);
+
+        /* 黑曜石渐变面底色（由高光与漫反射驱动的金属切面渐变） */
+        const g = ctx.createLinearGradient(p0[0], p0[1], (p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5);
+        if (isWin) {
+          g.addColorStop(0, '#3a2d1b');
+          g.addColorStop(0.5, '#251d14');
+          g.addColorStop(1, '#19140e');
+        } else {
+          const rHi = Math.round(24 + lKey * 34 + spec * 72 + lRim * 14);
+          const gHi = Math.round(29 + lKey * 36 + spec * 62 + lRim * 18);
+          const bHi = Math.round(41 + lKey * 42 + spec * 44 + lRim * 32);
+          const rLo = Math.round(11 + lKey * 16);
+          const gLo = Math.round(14 + lKey * 18);
+          const bLo = Math.round(21 + lKey * 24);
+          g.addColorStop(0, `rgb(${Math.min(255, rHi)},${Math.min(255, gHi)},${Math.min(255, bHi)})`);
+          g.addColorStop(1, `rgb(${rLo},${gLo},${bLo})`);
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p0[0], p0[1]);
+        ctx.lineTo(p1[0], p1[1]);
+        ctx.lineTo(p2[0], p2[1]);
+        ctx.closePath();
+        ctx.fillStyle = g;
+        ctx.fill();
+
+        /* 菲涅尔金色/冷银边光 */
+        if (fresnel > 0.12 && !isWin) {
+          ctx.fillStyle = `rgba(186, 160, 114, ${(fresnel * 0.14).toFixed(3)})`;
+          ctx.fill();
+        }
+        /* 金属镜面扫光 */
+        if (spec > 0.08) {
+          ctx.fillStyle = `rgba(255, 236, 188, ${(spec * 0.34).toFixed(3)})`;
+          ctx.fill();
+        }
+
+        /* 内凹细金三角纹饰（展开态可见，强化游戏神器感） */
+        if (!isShut) {
+          const fcx = (p0[0] + p1[0] + p2[0]) / 3;
+          const fcy = (p0[1] + p1[1] + p2[1]) / 3;
+          const ins = (p, t) => [fcx + (p[0] - fcx) * t, fcy + (p[1] - fcy) * t];
+          const q0 = ins(p0, 0.84), q1 = ins(p1, 0.84), q2 = ins(p2, 0.84);
+          ctx.beginPath();
+          ctx.moveTo(q0[0], q0[1]);
+          ctx.lineTo(q1[0], q1[1]);
+          ctx.lineTo(q2[0], q2[1]);
+          ctx.closePath();
+          ctx.strokeStyle = isWin
+            ? 'rgba(248, 218, 146, 0.55)'
+            : `rgba(226, 190, 118, ${(0.08 + lKey * 0.18).toFixed(2)})`;
+          ctx.lineWidth = 0.75;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        /* 鎏金外棱边 */
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p0[0], p0[1]);
+        ctx.lineTo(p1[0], p1[1]);
+        ctx.lineTo(p2[0], p2[1]);
+        ctx.closePath();
+        const edgeAlpha = isWin ? 0.96 : (0.34 + lKey * 0.48 + spec * 0.25);
+        ctx.strokeStyle = isWin
+          ? `rgba(252, 224, 152, ${edgeAlpha.toFixed(2)})`
+          : `rgba(226, 190, 118, ${Math.min(0.95, edgeAlpha).toFixed(2)})`;
+        ctx.lineWidth = isShut ? 1.05 : (isWin ? 1.8 : 1.25);
+        ctx.lineJoin = 'round';
+        if (isWin) {
+          ctx.shadowColor = 'rgba(245, 206, 122, 0.65)';
+          ctx.shadowBlur = 8;
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        /* 3D 透视镌刻鎏金数字 */
+        if (!isShut && n[2] > 0.22) {
+          const u = qRot(q, f.u);
+          const w = cross(u, n);
+          const k = CAM / (CAM - c[2]);
+          const S = normScale * k * (0.64 / 24);
+          const tx = cx + normScale * k * c[0];
+          const ty = cy - normScale * k * c[1];
+          const alpha = Math.min(1, (n[2] - 0.22) * 2.4);
+
+          ctx.save();
+          ctx.transform(S * w[0], -S * w[1], -S * u[0], S * u[1], tx, ty);
+          ctx.font = '700 24px "Cinzel", "EB Garamond", Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (isWin) {
+            ctx.shadowColor = 'rgba(255, 214, 118, 0.9)';
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = '#fff0c2';
+          } else if (f === topFace) {
+            ctx.shadowColor = 'rgba(226, 190, 118, 0.45)';
+            ctx.shadowBlur = 5;
+            ctx.fillStyle = `rgba(246, 224, 168, ${alpha.toFixed(2)})`;
+          } else {
+            ctx.fillStyle = `rgba(214, 182, 120, ${(alpha * 0.84).toFixed(2)})`;
+          }
+          ctx.fillText(String(f.num), 0, 0);
+          if (f.num === 6 || f.num === 9) {
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-6, 11);
+            ctx.lineTo(6, 11);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    function render(q, F, V, isGold, isShut, theme) {
+      const isDark = theme !== 'classic';
+      if (!isDark) ensureLoaded();
 
       const cssW = canvas.clientWidth || 160;
       const cssH = canvas.clientHeight || 160;
@@ -214,22 +357,14 @@
       const cy = cssH * 0.5;
       const radiusScale = Math.min(cssW, cssH) * 0.445;
 
-      /* 计算所有顶点的旋转坐标与透视投影 */
       const R = new Array(V.length);
-      let maxR = 0;
-      for (let i = 0; i < V.length; i++) {
-        const rv = qRot(q, V[i]);
-        R[i] = rv;
-        const d2 = Math.hypot(rv[0], rv[1]);
-        if (d2 > maxR) maxR = d2;
-      }
-      const normScale = radiusScale / 1.902113; /* 正二十面体顶点半径 = sqrt(1+phi^2) ≈ 1.9021 */
+      for (let i = 0; i < V.length; i++) R[i] = qRot(q, V[i]);
+      const normScale = radiusScale / 1.902113;
       const proj = (v3) => {
         const k = CAM / (CAM - v3[2]);
         return [cx + normScale * k * v3[0], cy - normScale * k * v3[1]];
       };
 
-      /* 筛出正面可见面 + 找到最正对观者的面 */
       const vis = [];
       let topFace = null, topZ = -2;
       for (let m = 0; m < F.length; m++) {
@@ -242,7 +377,13 @@
       }
       vis.sort((a, b) => a.c[2] - b.c[2]);
 
-      /* 1) 柔和的纸艺悬浮投射阴影（在剪纸模型下方偏右下） */
+      if (isDark) {
+        renderObsidian(q, F, V, isGold, isShut, cssW, cssH, R, proj, vis, topFace, normScale, cx, cy);
+        ctx.restore();
+        return;
+      }
+
+      /* ── 浅色信笺版：手绘棉纸剪纸 3D 渲染 ── */
       ctx.save();
       ctx.shadowColor = isGold ? 'rgba(184, 134, 42, 0.36)' : 'rgba(56, 36, 16, 0.24)';
       ctx.shadowBlur = isShut ? 6 : 16;
@@ -261,7 +402,6 @@
       ctx.fill();
       ctx.restore();
 
-      /* 2) 逐面绘制：1 级 3D 透视细分贴图 + 纸艺光影 + 折痕高光与剪纸边线 */
       for (let m = 0; m < vis.length; m++) {
         const { f, n } = vis[m];
         const ord = getOrderedVerts(f, V);
@@ -288,7 +428,6 @@
           drawTexturedTri(ctx, tex, pm20[0], pm20[1], pm12[0], pm12[1], p2[0], p2[1], u20[0], u20[1], u12[0], u12[1], UV2[0], UV2[1]);
           drawTexturedTri(ctx, tex, pm01[0], pm01[1], pm12[0], pm12[1], pm20[0], pm20[1], u01[0], u01[1], u12[0], u12[1], u20[0], u20[1]);
         } else {
-          /* 贴图首帧加载前的暖羊皮纸占位 */
           ctx.beginPath();
           ctx.moveTo(p0[0], p0[1]);
           ctx.lineTo(p1[0], p1[1]);
@@ -298,7 +437,6 @@
           ctx.fill();
         }
 
-        /* 纸艺三维明暗：暖日光亮部 + 复古棕褐暗部 + 微弱紫调环境反光 */
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(p0[0], p0[1]);
@@ -323,7 +461,6 @@
           }
         }
 
-        /* 剪纸立体折痕：内侧纸厚白边高光（仅亮面）+ 压痕棕墨细棱线 */
         if (!isShut && lKey > 0.35) {
           ctx.clip();
           ctx.strokeStyle = `rgba(255, 250, 238, ${(0.25 + lKey * 0.45).toFixed(2)})`;
@@ -333,7 +470,6 @@
         }
         ctx.restore();
 
-        /* 压折接缝棱线 */
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(p0[0], p0[1]);

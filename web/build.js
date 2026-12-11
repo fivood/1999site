@@ -4,9 +4,9 @@ const matter = require('gray-matter');
 const { marked } = require('marked');
 const ofc = require('./official');
 
-// sharp 可选：用于把图片像素化（缩小+减色）；未安装时退化为直接复制原图
+// sharp 可选：用于将立绘/剧情图等比缩放到网页高清尺寸；未安装时退化为直接复制原图
 let sharp = null;
-try { sharp = require('sharp'); } catch (e) { console.warn('⚠ sharp 未安装，图片将直接复制原图（不像素化）（可运行 npm install sharp --save-dev 安装）'); }
+try { sharp = require('sharp'); } catch (e) { console.warn('⚠ sharp 未安装，图片将直接复制原图（可运行 npm install sharp --save-dev 安装）'); }
 
 const WIKI_DIR = path.join(__dirname, '..', 'wiki');
 const RAW_DIR  = path.join(__dirname, '..', 'raw');
@@ -38,10 +38,9 @@ function escapeHtml(str) {
 /* ── 立绘画廊 ── */
 const IMG_EXTS = /\.(png|jpg|jpeg|webp)$/i;
 
-/* 像素化：wiki 图片构建时缩到最长边 PX_MAX、PNG 减色为调色板（raw 原图不动），
-   页面用 image-rendering: pixelated 放大显示。按「目标已存在」缓存——
-   ponytail: 改了参数要先删 web/dist/assets 再构建才会重新生成 */
-const PX_MAX = 400, PX_COLORS = 48, PX_DITHER = 0.5;
+/* 网页图片优化：最长边限制 IMG_MAX，保留全彩高清细节（raw 原图不动）。
+   按「目标已存在」缓存；修改参数后需清理 web/dist/assets 才会重新生成 */
+const IMG_MAX = 960;
 const imgJobs = new Map();   // dest → src，构建末尾统一并发处理
 
 function copyImgIfMissing(src, dest) {
@@ -59,18 +58,19 @@ async function flushImgJobs() {
     for (let job; (job = jobs.shift());) {
       const [dest, src] = job;
       try {
-        let img = sharp(src).resize(PX_MAX, PX_MAX, { fit: 'inside', withoutEnlargement: true, kernel: 'lanczos3' });
-        if (/.png$/i.test(dest)) img = img.png({ palette: true, colors: PX_COLORS, dither: PX_DITHER, effort: 10 });
-        await img.toFile(dest);   // jpg/webp 按扩展名保持原格式
+        let img = sharp(src).resize(IMG_MAX, IMG_MAX, { fit: 'inside', withoutEnlargement: true, kernel: 'lanczos3' });
+        if (/\.png$/i.test(dest)) img = img.png({ compressionLevel: 6 });
+        else if (/\.jpe?g$/i.test(dest)) img = img.jpeg({ quality: 88 });
+        await img.toFile(dest);
       } catch (e) {
-        console.warn(`⚠ 像素化失败，改为复制原图：${src}（${e.message}）`);
+        console.warn(`⚠ 图片缩放失败，改为复制原图：${src}（${e.message}）`);
         fs.copyFileSync(src, dest);
       }
       done++;
     }
   };
-  await Promise.all(Array.from({ length: 4 }, worker));
-  if (done) console.log(`   像素化图片：${done} 张`);
+  await Promise.all(Array.from({ length: 8 }, worker));
+  if (done) console.log(`   优化图片：${done} 张`);
 }
 
 /** 将路径各段分别 encodeURIComponent，再用 / 拼接 */
