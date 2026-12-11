@@ -1323,6 +1323,11 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
   display: block;
   margin: 0 auto;
   cursor: zoom-in;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  mix-blend-mode: multiply;
   transition: opacity 0.18s;
 }
 .dossier-fig.kind-splash img,
@@ -1331,14 +1336,9 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
   max-height: 368px;
   width: auto;
   max-width: 100%;
-  padding: 4px;
-  background: #faf5ea;
-  border: 1px solid #c6b698;
-  box-shadow: 0 3px 10px rgba(54, 38, 18, 0.12);
 }
 .dossier-fig.kind-cutout img {
-  background: radial-gradient(ellipse at 50% 64%, rgba(255, 252, 244, 0.85) 0%, rgba(226, 213, 188, 0.35) 68%, transparent 100%);
-  padding: 6px 4px 2px;
+  padding: 4px 0 0;
 }
 .dossier-fig img:hover { opacity: 0.92; }
 .dossier-fig figcaption {
@@ -1454,18 +1454,17 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
   width: auto;
   display: block;
   cursor: zoom-in;
-  padding: 4px;
-  background: #faf5ea;
-  border: 1px solid #c6b698;
-  border-radius: 2px;
-  box-shadow: 0 3px 10px rgba(54, 38, 18, 0.11);
-  transition: opacity 0.15s, transform 0.18s, border-color 0.18s;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  mix-blend-mode: multiply;
+  transition: opacity 0.15s, transform 0.18s;
 }
 .portrait-fig img:hover,
 .costume-art-fig img:hover {
   opacity: 0.92;
   transform: translateY(-2px);
-  border-color: var(--gold);
 }
 .portrait-fig figcaption,
 .costume-art-fig figcaption {
