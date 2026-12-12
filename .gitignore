@@ -29,11 +29,12 @@ Thumbs.db
 .claude/shell-snapshots/
 
 # raw 素材：build 只需要 raw/角色（单品段）+ raw/立绘、raw/剧情图（图片源）
-# raw/设定集 是 wiki 一级引用源（官方设定集转录），跨会话有用，也入库
+# raw/设定集、raw/访谈 是 wiki 一级引用源（官方设定集转录、官方访谈笔记），跨会话有用，也入库
 raw/*
 !raw/角色/
 !raw/立绘/
 !raw/设定集/
+!raw/访谈/
 !raw/剧情图/
 !raw/.gitkeep
 
