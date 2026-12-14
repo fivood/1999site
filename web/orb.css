@@ -15,6 +15,21 @@ body {
   --r3: calc(var(--dieD) * 2.35);
 }
 
+/* ── 站点 logo：倒置的 D20，中央的 9 是一颗上升的雨滴；线框随标题色，9 用 --logo-nine ── */
+.site-title {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 11px;
+}
+.site-logo { grid-row: 1 / span 2; width: 38px; height: 38px; display: block; }
+.logo-nine { fill: var(--logo-nine); }
+@media (max-width: 768px) {
+  .site-title { column-gap: 8px; }
+  .site-logo { grid-row: 1; width: 28px; height: 28px; }   /* 副标题隐藏，只占一行 */
+}
+
 /* ── 光标闪烁 ── */
 @keyframes px-blink {
   0%, 49% { opacity: 1; }

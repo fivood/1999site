@@ -44,6 +44,7 @@
   --header-bg-deep: #211914;
   --header-text: #ebd7aa;
   --header-sub: #b59f79;
+  --logo-nine: #d8694a;   /* 深棕页头上需比 --terracotta 亮 */
 
   /* 尺寸与字体 */
   --radius: 4px;
@@ -174,11 +175,8 @@ html[data-theme="classic"] body.px-home::before {
   border-color: var(--gold-soft);
 }
 
-.site-icon { display: none; }
 
 .site-title {
-  display: inline-flex;
-  flex-direction: column;
   font-size: 21px;
   font-weight: 700;
   color: var(--header-text);

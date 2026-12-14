@@ -31,6 +31,7 @@
   --link-hover: #ffffff;
   --wiki-link: #cfd2da;
   --warn: #b52a36;
+  --logo-nine: #c93846;
 
   --radius: 0px;
   --sidebar-width: 288px;
@@ -364,11 +365,8 @@ body.px-home .site-header {
 .menu-toggle:hover { color: var(--gold-bright); }
 body.px-home .menu-toggle { display: none; }
 
-.site-icon { display: none; }
 
 .site-title {
-  display: inline-flex;
-  flex-direction: column;
   font-size: 19px;
   font-weight: 600;
   color: var(--text-head);

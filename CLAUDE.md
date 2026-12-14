@@ -41,6 +41,9 @@
 **例外：圆环菜单两套主题共用** `web/orb.css`（始终加载、排在主题表之后），规则只引用变量；
 配色 `--orb-* / --die-* / --gold / --font-disp` 由 pixel.css（深色）与 style.css（浅色报纸）各自在 `:root` 定义。
 
+**站点 logo**：倒置的 D20，中央的 9 = 上升的雨滴（字怀也是雨滴）。页头用 `template.html` 内联 SVG（线框随标题色，9 用 `--logo-nine`，布局在 orb.css）；
+独立文件 `web/ui/logo.svg`（浅底用），小尺寸用实心简化版 `web/ui/favicon.svg`（3D 站共用）与 `apple-touch-icon.png`。
+
 **图片像素化**：build 时所有 wiki 图片（`copyImgIfMissing`）经 sharp 缩到最长边 400、PNG 减色 48 色调色板，
 两套主题都用 `image-rendering: pixelated` 放大显示（灯箱撑满 92vw×92vh）；raw 原图不动。
 按"目标已存在"缓存——改 `PX_*` 参数后需先删 `web/dist/assets` 再构建。
