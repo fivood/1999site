@@ -1240,6 +1240,9 @@ html[data-theme="pixel"] .ofc-group { color: var(--gold); font-family: var(--fon
 html[data-theme="pixel"] .ofc-item:hover,
 html[data-theme="pixel"] .ofc-item.act { color: var(--gold-bright); background: var(--bg-hover); }
 html[data-theme="pixel"] .ofc-frame { background: #0e0c0a; }
+html[data-theme="pixel"] .ofc-login { background: #0e0c0a; }
+html[data-theme="pixel"] .ofc-dialog .ofc-login { background: none; }
+html[data-theme="pixel"] .ofc-card { background: #0d0b09; border-color: rgba(198, 159, 98, 0.36); outline: 1px solid rgba(198, 159, 98, 0.14); outline-offset: -7px; }
 
 html[data-theme="pixel"].px-embed #babelMount { display: none !important; }
 html[data-theme="pixel"].px-embed body,

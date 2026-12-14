@@ -787,28 +787,99 @@
     })();
   </script>
   <script>
-    /* 原文对照抽屉：[data-ofc] 打开右侧抽屉并在 iframe 里载入官方原文页 */
+    /* 官方原文：[data-ofc] 在右侧抽屉的 iframe 里打开；指向 /official/ 的普通链接直接跳转。
+       /official/ 受 Cloudflare Access 保护，其登录页禁止嵌入 iframe：未登录时先显示站内登录卡片，
+       在小窗里走 Access 登录，小窗回到本站 /official/ 即视为登录成功，自动关窗并继续 */
     (function () {
+      var LOGIN = '<div class="ofc-card"><p class="ofc-card-k">官方原文</p><p class="ofc-card-t">此卷需登录后阅览</p>'
+        + '<p>请用已获授权的邮箱登录，登录在小窗中进行，完成后会自动打开原文。</p>'
+        + '<button type="button" class="ofc-open ofc-go">登录阅览</button>'
+        + '<p class="ofc-card-s" role="status"></p></div>';
+
+      /* 已登录 → true；被 Access 重定向 → false；网络出错 → reject */
+      function check(url) {
+        return fetch(url, { method: 'HEAD', redirect: 'manual', credentials: 'same-origin' }).then(function (r) {
+          return !(r.type === 'opaqueredirect' || r.status === 401 || r.status === 403);
+        });
+      }
+
+      /* 在 host 里放登录卡片；getUrl() 取当前要看的原文，登录成功后调用一次 onOk。返回撤销函数 */
+      function loginCard(host, getUrl, onOk) {
+        var box = document.createElement('div'), pop = null, timer = 0;
+        box.className = 'ofc-login';
+        box.innerHTML = LOGIN;
+        host.appendChild(box);
+        var say = box.querySelector('.ofc-card-s');
+        function dispose() { clearInterval(timer); window.removeEventListener('focus', recheck); box.remove(); }
+        function done() {
+          if (!box.isConnected) return;
+          if (pop && !pop.closed) pop.close();
+          dispose(); onOk();
+        }
+        function recheck() { check(getUrl()).then(function (ok) { if (ok) done(); }).catch(function () {}); }
+        function tick() {
+          var p = '';
+          try { p = pop.location.pathname; } catch (e) { /* 还在 Access 域名上，跨域读不到 */ }
+          if (/\/official\//i.test(p)) done();
+          else if (pop.closed) { clearInterval(timer); say.textContent = '小窗已关闭，登录尚未完成。'; recheck(); }
+        }
+        box.querySelector('.ofc-go').onclick = function () {
+          var w = 480, h = 680;
+          clearInterval(timer);
+          pop = window.open(getUrl(), 'ofcLogin', 'popup,width=' + w + ',height=' + h
+            + ',left=' + Math.round(screenX + (outerWidth - w) / 2) + ',top=' + Math.round(screenY + (outerHeight - h) / 2));
+          if (pop) { say.textContent = '等待小窗中的登录……'; timer = setInterval(tick, 400); return; }
+          say.innerHTML = '浏览器拦截了小窗。<a target="_blank">在新标签页登录</a>，完成后回到这里。';
+          say.querySelector('a').href = getUrl();
+        };
+        window.addEventListener('focus', recheck);   /* 新标签页登录完切回来时自动继续 */
+        return dispose;
+      }
+
+      /* ── 普通链接（导航「官方」分组、目录等）：捕获阶段拦下，先于圆环面板自己的跳转 ── */
+      function go(url) {
+        var dlg = document.createElement('dialog');
+        dlg.className = 'ofc-dialog';
+        dlg.setAttribute('aria-label', '登录后阅览官方原文');
+        dlg.innerHTML = '<button type="button" class="ofc-x" aria-label="关闭">✕</button>';
+        document.body.appendChild(dlg);
+        var dispose = loginCard(dlg, function () { return url; }, function () { dlg.close(); location.href = url; });
+        dlg.addEventListener('close', function () { dispose(); dlg.remove(); });
+        dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('.ofc-x')) dlg.close(); });
+        dlg.showModal();
+        dlg.querySelector('.ofc-go').focus();
+      }
+      var base = new URL((document.getElementById('cssPixel').getAttribute('href') || '').replace(/pixel\.css$/, '') + 'official/', location.href).href;
+      document.addEventListener('click', function (ev) {
+        var a = ev.target.closest && ev.target.closest('a[href]');
+        if (!a || a.dataset.ofc || a.target || a.href.indexOf(base) !== 0) return;
+        if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        if (a.hash && a.pathname === location.pathname) return;
+        ev.preventDefault(); ev.stopPropagation();
+        check(a.href).catch(function () { return true; }).then(function (ok) { if (ok) location.href = a.href; else go(a.href); });
+      }, true);
+
+      /* ── 原文对照抽屉 ── */
       var dr = document.getElementById('ofcDrawer');
       if (!dr) return;
-      var fr = dr.querySelector('.ofc-frame');
+      document.body.appendChild(dr);   /* 经典版 article 带 filter，会把 fixed 抽屉困在正文里 */
+      var fr = dr.querySelector('.ofc-frame'), cur = '', undo = null;
+      function load() { undo = null; fr.setAttribute('src', cur); }
       function open(url) {
         dr.hidden = false; document.body.classList.add('ofc-on');
-        if (fr.getAttribute('src') !== url) {
-          fr.setAttribute('src', url);
-          /* /official/ 受 Cloudflare Access 保护：未登录时登录页不能嵌进 iframe，改为提示去新标签页登录 */
-          fetch(url, { method: 'HEAD', redirect: 'manual', credentials: 'same-origin' }).then(function (r) {
-            var n = dr.querySelector('.ofc-login');
-            if (r.type === 'opaqueredirect' || r.status === 401 || r.status === 403) {
-              if (!n) { n = document.createElement('div'); n.className = 'ofc-login'; fr.parentNode.insertBefore(n, fr); }
-              n.innerHTML = '官方原文需要登录。<a target="_blank" rel="noopener" href="' + url + '">在新标签页登录</a>，完成后<a href="#" class="ofc-retry">重新载入</a>。';
-              n.querySelector('.ofc-retry').onclick = function (e) { e.preventDefault(); fr.removeAttribute('src'); n.remove(); open(url); };
-            } else if (n) n.remove();
-          }).catch(function () {});
-        }
+        cur = url;
         dr.querySelectorAll('.ofc-item').forEach(function (b) { b.classList.toggle('act', b.dataset.ofc === url); });
+        if (undo || fr.getAttribute('src') === url) return;
+        check(url).catch(function () { return true; }).then(function (ok) {
+          if (cur !== url || undo) return;
+          if (ok) load(); else undo = loginCard(fr.parentNode, function () { return cur; }, load);
+        });
       }
-      function close() { dr.hidden = true; document.body.classList.remove('ofc-on'); }
+      function close() {
+        dr.hidden = true; document.body.classList.remove('ofc-on');
+        if (undo) { undo(); undo = null; }
+        cur = '';
+      }
       document.addEventListener('click', function (ev) {
         var t = ev.target.closest('[data-ofc]');
         if (t) { ev.preventDefault(); open(t.dataset.ofc); if (t.classList.contains('ofc-item') && window.innerWidth < 900) dr.classList.remove('list-open'); return; }

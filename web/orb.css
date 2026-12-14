@@ -509,7 +509,19 @@ body.ofc-on .content { padding-right: calc(min(46vw, 760px) + 24px); }
 .px-embed .page-footer, .px-embed #lb { display: none !important; }
 .px-embed .layout { padding-top: 0 !important; }
 .px-embed .content, .px-embed body.px-shut .content { margin-left: 0 !important; padding: 14px 18px 40px !important; }
-.ofc-login { position: absolute; inset: 0; z-index: 1; padding: 24px; background: var(--bg); color: var(--text); line-height: 1.8; }
-.ofc-login a { color: var(--gold); }
+/* 登录卡片：抽屉里铺满 iframe 区域，普通链接则放进 <dialog> */
+.ofc-login { position: absolute; inset: 0; z-index: 1; display: flex; padding: 24px; overflow: auto; background: var(--bg); color: var(--text); }
+.ofc-card { margin: auto; width: 100%; max-width: 360px; padding: 34px 28px 22px; text-align: center; line-height: 1.8; font-size: 14px; border: 1px solid var(--border); background: var(--bg-elevated); }
+.ofc-card p { margin: 0 0 14px; }
+.ofc-card .ofc-card-k { margin: 0; font-size: 12px; letter-spacing: .3em; text-indent: .3em; color: var(--text-dim); }
+.ofc-card .ofc-card-t { font-family: var(--font-disp); font-size: 22px; color: var(--text-head); letter-spacing: .06em; }
+.ofc-card .ofc-card-s { min-height: 1.8em; margin: 14px 0 0; font-size: 13px; color: var(--text-dim); }
+.ofc-card a { color: var(--link); text-decoration: underline; }
+.ofc-dialog { padding: 0; border: 0; width: min(400px, calc(100vw - 32px)); background: none; color: var(--text); }
+.ofc-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.ofc-dialog .ofc-login { position: static; padding: 0; background: none; }
+.ofc-dialog .ofc-card { max-width: none; }
+.ofc-x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; font: inherit; cursor: pointer; background: none; border: 0; color: var(--text-dim); }
+.ofc-x:hover { color: var(--text-head); }
 .ofc-body { position: relative; }
 .ofc-drawer.list-open .ofc-login { left: 190px; }

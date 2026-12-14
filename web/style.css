@@ -1874,6 +1874,9 @@ html[data-theme="classic"] .ofc-item.act {
   font-weight: 700;
 }
 html[data-theme="classic"] .ofc-frame { background: var(--paper); }
+html[data-theme="classic"] .ofc-login { background: var(--paper); }
+html[data-theme="classic"] .ofc-dialog .ofc-login { background: none; }
+html[data-theme="classic"] .ofc-card { background: #f8f2e5; border-radius: var(--radius); outline: 1px solid var(--gold-soft); outline-offset: -7px; box-shadow: 0 6px 20px rgba(42, 26, 12, 0.18); }
 
 /* 嵌入抽屉内的原文页：去掉外层信笺叠纸阴影，轻盈展示 */
 html[data-theme="classic"].px-embed body,
