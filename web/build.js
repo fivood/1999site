@@ -832,19 +832,54 @@ function processWikiLinks(mdText, currentSlug) {
   });
 }
 
-/* ── 提取纯文本摘要 ── */
-function extractSummary(file, maxLen = 220) {
-  const raw = fs.readFileSync(file.full, 'utf-8');
-  const parsed = matter(raw);
-  let text = parsed.content
-    .replace(/^#+ .+\n?/gm, '')          // 去掉标题
-    .replace(/\[\[[^\]]+\]\]/g, '')      // 去掉 wiki link
-    .replace(/!\[.*?\]\(.*?\)/g, '')     // 去掉图片
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // 保留链接文字
-    .replace(/[*_~`>#\-|]/g, '')         // 去掉 markdown 符号
-    .replace(/\s+/g, ' ')
-    .trim();
-  return text.slice(0, maxLen) + (text.length > maxLen ? '…' : '');
+/* ── 报纸摘要 ── */
+const plainText = md => md
+  .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+  .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, t, d) => (d || path.basename(t)).trim())  // 站内链接保留显示文字
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+  .replace(/<[^>]+>/g, '')
+  .replace(/[*_~`]/g, '')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+/** 截到 maxLen 以内的最后一个整句；整句太短才硬截加省略号 */
+function clipSentence(text, maxLen) {
+  if (text.length <= maxLen) return text;
+  const head = text.slice(0, maxLen);
+  const m = head.match(/^[\s\S]*[。！？](?:[”’）」]*)/);
+  return m && m[0].length >= maxLen * 0.6 ? m[0] : head.replace(/[，、；：—\s]+$/, '') + '…';
+}
+
+/** 词条 → { quote, text }：quote 为开篇短引文；text 只取成句的正文段落，跳过标题、表格、“姓名/性别”等字段列表 */
+function extractSummary(file, maxLen) {
+  const blocks = matter(fs.readFileSync(file.full, 'utf-8')).content.replace(/\r/g, '')
+    .replace(/^#+ .*$/gm, '\n').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  const isQuote = b => b.startsWith('>'), isList = b => /^([-*+]|\d+\.)\s/.test(b);
+  const unquote = b => plainText(b.replace(/^>\s?/gm, ''));
+  const quote = blocks.length && isQuote(blocks[0]) && /^[“「]/.test(unquote(blocks[0])) ? unquote(blocks[0]) : '';
+  const sentences = bs => bs.map(plainText).filter(s => /[。！？…]/.test(s) && !s.startsWith('参见')).join(' ');
+  const text = sentences(blocks.filter(b => !isQuote(b) && !isList(b) && !/^(\||---|```)/.test(b)))
+    || blocks.filter(isQuote).map(unquote).filter(s => s !== quote).join(' ')
+    || sentences(blocks.filter(isList).join('\n').split('\n').map(s => s.replace(/^\s*([-*+]|\d+\.)\s/, '')))
+    || plainText(blocks.join(' ').replace(/[|#>-]/g, ' '));
+  return { quote: quote.length <= 70 ? quote : '', text: clipSentence(text, maxLen) };
+}
+
+/**
+ * 头条版图的尺寸：立绘比例从 0.3 到 1.4 都有，按“面积相近”给宽度，不裁切；
+ * 导语字数按图旁能放下的行数估算，图文底边大致齐平。
+ */
+async function headlineLayout(img) {
+  const AREA = 115000, MAX_H = 420, BOX_W = 820;   // BOX_W：桌面端头条框内宽
+  let w = 1, h = 1, photo = img.kind === 'poster';
+  if (sharp) {
+    const s = sharp(img.src);
+    ({ width: w, height: h } = await s.metadata());
+    photo = (await s.stats()).isOpaque;            // 不透明的海报加相框，透明立绘直接落在纸面上
+  }
+  const r = w / h, dispW = Math.round(Math.min(Math.sqrt(AREA * r), MAX_H * r));
+  const lines = (dispW / r - 95) / 26, perLine = (BOX_W - dispW - 28) / 14.2;
+  return { w, h, dispW, photo, textLen: Math.round(Math.min(520, Math.max(150, lines * perLine))) };
 }
 
 /**
@@ -866,7 +901,9 @@ function findCharPortraitUrl(charName) {
       if (!f) return null;
       const destDir = path.join(DIST_DIR, 'assets', '立绘', org, charName);
       copyImgIfMissing(path.join(srcDir, f), path.join(destDir, f));
-      return { url: `assets/${encodeUrlPath('立绘', org, charName)}/${encodeURIComponent(f)}`, kind };
+      const dress = f.match(/^衣着_(.+)_立绘\./);
+      return { url: `assets/${encodeUrlPath('立绘', org, charName)}/${encodeURIComponent(f)}`, kind,
+        src: path.join(srcDir, f), caption: charName + (dress ? ` · 衣着“${dress[1]}”` : '') };
     };
     const res =
       pick(f => f.replace(IMG_EXTS, '') === `${charName}_洞悉_立绘`, 'splash') ||
@@ -908,7 +945,7 @@ function getRepresentativeImage(file) {
 }
 
 /* ── 生成报纸首页 ── */
-function generateNewspaperHome(files) {
+async function generateNewspaperHome(files) {
   const candidates = files.filter(f => f.slug !== 'index' && f.meta?.title);
 
   // 为所有候选词条预计算代表图
@@ -963,7 +1000,7 @@ function generateNewspaperHome(files) {
   <div class="np-story-body">
     <div class="np-story-kicker">${escapeHtml(kickerOf(f))}</div>
     <h3><a href="${f.url}">${escapeHtml(f.meta.title)}</a></h3>
-    <p>${escapeHtml(extractSummary(f, summaryLen))}</p>
+    <p>${escapeHtml(extractSummary(f, summaryLen).text)}</p>
     <a href="${f.url}" class="read-more">阅读全文 →</a>
   </div></article>`;
   };
@@ -983,17 +1020,21 @@ function generateNewspaperHome(files) {
 
   // ── 头条（全幅画报版图 + 图注 + 导语）─────────────────────────────
   const hlImg = imgMap.get(headline.slug);
+  const hl = hlImg && await headlineLayout(hlImg);
   const hlImgBlock = hlImg
-    ? `<figure class="np-hl-img-wrap kind-${hlImg.kind}"><img class="np-hl-img lb-trigger" src="${hlImg.url}" data-src="${hlImg.url}" alt="${escapeHtml(headline.meta.title)}" loading="lazy"><figcaption>图 · ${escapeHtml(headline.meta.title)}</figcaption></figure>`
+    ? `<figure class="np-hl-img-wrap${hl.photo ? ' is-photo' : ''}" style="--w:${hl.dispW}px"><img class="np-hl-img lb-trigger" src="${hlImg.url}" data-src="${hlImg.url}" width="${hl.w}" height="${hl.h}" alt="${escapeHtml(hlImg.caption)}"><figcaption>图 · ${escapeHtml(hlImg.caption)}</figcaption></figure>`
     : '';
+  const lead = extractSummary(headline, hl ? hl.textLen : 360);
+  if (hl && lead.quote) lead.text = clipSentence(lead.text, Math.max(120, hl.textLen - 60));   // 引文占去约两行
 
-  html += `<div class="np-headline${hlImg ? ' has-img' : ''}">
+  html += `<div class="np-headline">
   <div class="np-hl-main">
     ${hlImgBlock}
     <div class="np-hl-text">
       <div class="np-kicker">头条 · ${escapeHtml(kickerOf(headline))}</div>
       <h2><a href="${headline.url}">${escapeHtml(headline.meta.title)}</a></h2>
-      <p>${escapeHtml(extractSummary(headline, 360))}</p>
+      ${lead.quote ? `<p class="np-hl-quote">${escapeHtml(lead.quote)}</p>` : ''}
+      <p>${escapeHtml(lead.text)}</p>
       <a href="${headline.url}" class="read-more">阅读全文 →</a>
     </div>
   </div>
@@ -1135,7 +1176,7 @@ async function buildAll() {
   }
 
   /* ── 生成报纸首页（独立页面） ── */
-  const newspaperHtml = generateNewspaperHome(files);
+  const newspaperHtml = await generateNewspaperHome(files);
   const newspaperPage = template
     .replace(/\{\{title\}\}/g, '今日报纸')
     .replace(/\{\{root\}\}/g, '')
