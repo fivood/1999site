@@ -35,6 +35,18 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+/* ── 给 QQ bot 的剧情资料导出（lore.json）：保留完整 Markdown 结构和 front-matter 元数据 ── */
+function markdownForLore(content) {
+  return String(content || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
+    .replace(/\[\[([^\]]+)\]\]/g, (_, target) => String(target).split('/').pop())
+    .replace(/\{\{[^}]+\}\}/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 /* ── 立绘画廊 ── */
 const IMG_EXTS = /\.(png|jpg|jpeg|webp)$/i;
 
@@ -1095,6 +1107,7 @@ function buildStorm() {
 /* ── 构建主流程（async，因图片像素化用了 sharp） ── */
 async function buildAll() {
   const searchDocs = [];
+  const loreDocs = [];
   const resolveOfc = ofc.makeResolver(OFC);
   let ofcPages = 0;
 
@@ -1173,6 +1186,20 @@ async function buildAll() {
       url: file.url,
       text: plainText.slice(0, 3000), // 限制长度
     });
+
+    // QQ bot 剧情库导出：保留全文与元数据（供 lore.json 使用）
+    if (file.slug !== 'index') {
+      const meta = parsed.data || {};
+      loreDocs.push({
+        title,
+        url: file.url,
+        category: file.slug.includes('/') ? file.slug.split('/')[0] : '其他',
+        aliases: Array.isArray(meta.aliases) ? meta.aliases.map(String) : [],
+        tags: Array.isArray(meta.tags) ? meta.tags.map(String) : [],
+        updated: meta.updated ? String(meta.updated) : '',
+        text: markdownForLore(parsed.content),
+      });
+    }
   }
 
   /* ── 生成报纸首页（独立页面） ── */
@@ -1219,6 +1246,18 @@ async function buildAll() {
 
   /* ── 写入搜索索引 & 复制静态资源 ── */
   fs.writeFileSync(path.join(DIST_DIR, 'search.json'), JSON.stringify(searchDocs), 'utf-8');
+  const latestUpdated = loreDocs.map(d => d.updated).filter(Boolean).sort().pop() || '';
+  fs.writeFileSync(
+    path.join(DIST_DIR, 'lore.json'),
+    JSON.stringify({
+      site: 'https://1999.fivood.com',
+      version: latestUpdated,
+      updatedAt: latestUpdated,
+      generatedAt: new Date().toISOString(),
+      docs: loreDocs,
+    }),
+    'utf-8'
+  );
   fs.copyFileSync(CSS_PATH, path.join(DIST_DIR, 'style.css'));
   fs.copyFileSync(PIXEL_CSS_PATH, path.join(DIST_DIR, 'pixel.css'));
   fs.copyFileSync(path.join(__dirname, 'orb.css'), path.join(DIST_DIR, 'orb.css'));
@@ -1248,7 +1287,7 @@ async function buildAll() {
   buildStorm();
 
   console.log(`✅ 构建完成：${files.length} 个页面 → ${DIST_DIR}`);
-  console.log(`   搜索索引：${searchDocs.length} 条`);
+  console.log(`   搜索索引：${searchDocs.length} 条；剧情导出：${loreDocs.length} 篇`);
 }
 
 buildAll().catch(err => { console.error('❌ 构建出错：', err); process.exit(1); });
