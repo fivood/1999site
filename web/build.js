@@ -956,6 +956,40 @@ function getRepresentativeImage(file) {
   return null;
 }
 
+/* ── 首页右侧（经典版宽屏）：今日人物 + 最近更新 ── */
+function generateHomeSide(files) {
+  const people = files.filter(f => f.meta?.type === 'character').map(f => {
+    const img = getRepresentativeImage(f);
+    if (img?.kind !== 'splash') return null;
+    const q = matter(fs.readFileSync(f.full, 'utf-8')).content.match(/^> *(“[^\n]{4,70}”) *$/m);
+    return { t: f.meta.title, o: f.slug.split('/')[1], u: f.url, i: img.url, q: q ? plainText(q[1]) : '' };
+  }).filter(Boolean);
+  if (!people.length) return '';
+  const rank = { story: 0, event_summary: 0, character: 1 };
+  const recent = files.filter(f => f.slug !== 'index' && f.meta?.title && f.meta.updated)
+    .sort((a, b) => String(b.meta.updated).localeCompare(String(a.meta.updated))
+      || (rank[a.meta.type] ?? 2) - (rank[b.meta.type] ?? 2)).slice(0, 6);
+  const li = f => `<li><a href="${f.url}"><span>${escapeHtml(f.meta.title)}</span><i>${escapeHtml(f.slug.split('/').slice(-2)[0])}</i></a></li>`;
+  return `<aside class="home-side" id="homeSide">
+  <a class="hs-fig" tabindex="-1"><img alt="" loading="lazy"></a>
+  <div class="hs-cap"><div class="hs-k"></div><a class="hs-name"></a><p class="hs-q"></p></div>
+  <div class="hs-new"><div class="hs-k">最近更新</div><ul>${recent.map(li).join('')}</ul></div>
+</aside>
+<script>
+(function () {
+  var P = ${JSON.stringify(people).replace(/</g, '\\u003c')};
+  var d = new Date(), day = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  var p = P[day * 47 % P.length], el = document.getElementById('homeSide'), $ = function (s) { return el.querySelector(s); };
+  $('.hs-fig').href = $('.hs-name').href = p.u;
+  $('.hs-fig img').src = p.i; $('.hs-fig img').alt = p.t;
+  $('.hs-k').textContent = '今日人物 · ' + p.o;
+  $('.hs-name').textContent = p.t;
+  $('.hs-q').textContent = p.q;
+})();
+</script>
+`;
+}
+
 /* ── 生成报纸首页 ── */
 async function generateNewspaperHome(files) {
   const candidates = files.filter(f => f.slug !== 'index' && f.meta?.title);
@@ -1225,7 +1259,8 @@ async function buildAll() {
     .replace(/\{\{bodyclass\}\}/g, 'px-home')
     .replace(/\{\{nav\}\}/g, buildNav('index.html'))
     .replace(/\{\{breadcrumbs\}\}/g, '')
-    .replace(/\{\{content\}\}/g, coverHtml);
+    .replace(/\{\{content\}\}/g, coverHtml)
+    .replace('<div id="pxOrb"', () => generateHomeSide(files) + '<div id="pxOrb"');
   fs.writeFileSync(path.join(DIST_DIR, 'index.html'), coverPage, 'utf-8');
 
   /* ── 官方原文页（/official/，Cloudflare Access 保护；不进搜索索引） ── */

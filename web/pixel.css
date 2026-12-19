@@ -84,7 +84,7 @@ article img, .newspaper img, .char-gallery img, #lbImg { image-rendering: auto; 
 
 /* 隐藏旧终端/科幻角标与圆环菜单（巴别版由 3D 图书馆与侧栏目录取代） */
 .px-edge, .px-coord { display: none !important; }
-html[data-theme="pixel"] #pxOrb { display: none !important; }
+html[data-theme="pixel"] #pxOrb, .home-side { display: none !important; }
 
 /* 滚动浮现：极轻微淡入 */
 .rv { opacity: 0; transform: translateY(6px); transition: opacity 0.36s ease, transform 0.36s ease; }

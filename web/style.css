@@ -1674,6 +1674,51 @@ article li:has(.item-inline-img) { overflow: hidden; }
   transform: translateY(-1px);
 }
 
+/* === 首页右侧：今日人物 + 最近更新（宽屏，圆环之外的留白） === */
+.home-side { display: none; }
+@media (min-width: 1200px) and (min-height: 560px) {
+  body.px-home .home-side {
+    position: fixed;
+    z-index: 3;
+    top: calc(var(--header-height) + 30px);
+    bottom: 34px;
+    left: calc(var(--hubX) + var(--r2) + var(--orb-fs) * 11);
+    right: 220px;   /* 让开右下角的钢笔 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    transition: opacity .3s ease;
+  }
+  @media (min-width: 2200px) { body.px-home .home-side { right: 130px; } }
+  body.px-menu .home-side { opacity: .22; pointer-events: none; }
+  body.px-shut .home-side { opacity: 0; }
+}
+.hs-fig { flex: 0 1 62vh; min-height: 0; display: flex; justify-content: center; }
+.hs-fig img {
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(46, 30, 14, 0.22));
+  transition: transform .4s ease;
+}
+.hs-fig:hover img { transform: scale(1.015); }
+.hs-cap { text-align: center; max-width: 640px; }
+.hs-k { font-family: var(--font-serif); font-size: 13px; letter-spacing: 3px; color: var(--terracotta); }
+.hs-name { font-family: var(--font-serif); font-size: clamp(24px, 1.5vw, 36px); font-weight: 700; line-height: 1.5; letter-spacing: 2px; color: var(--text-head); text-decoration: none; }
+.hs-name:hover { color: var(--terracotta); }
+.hs-q { margin: 2px 0 0; font-family: var(--font-serif); font-size: clamp(14px, .75vw, 18px); line-height: 1.7; color: var(--text-dim); }
+.hs-q:empty { display: none; }
+.hs-new { width: min(100%, 720px); border-top: 1px solid rgba(150, 129, 100, 0.45); padding-top: 12px; text-align: center; }
+.hs-new ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; text-align: left; }
+.hs-new a { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; font-size: clamp(14px, .7vw, 17px); color: var(--text); text-decoration: none; border-bottom: 1px dotted rgba(150, 129, 100, 0.4); }
+.hs-new a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hs-new a i { margin-left: auto; flex-shrink: 0; font-style: normal; font-size: .8em; color: var(--text-dim); }
+.hs-new a:hover { color: var(--terracotta); }
+@media (max-height: 760px) { .hs-new { display: none; } }
+@media (max-width: 1600px) { .hs-new a i { display: none; } }
+
 /* === 浅色版专属微调：覆盖 orb.css / 官方原文抽屉（仅在 classic 生效，完全不触碰 pixel.css） === */
 html[data-theme="classic"] .px-orb-star {
   box-shadow: 0 0 6px rgba(184, 136, 59, 0.45), 0 0 12px rgba(184, 136, 59, 0.2);

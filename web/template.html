@@ -394,6 +394,7 @@
       }
 
       function closeFans() {
+        document.body.classList.remove('px-menu');
         panel.hidden = true;
         panel.innerHTML = '';
         lead.innerHTML = '';
@@ -420,7 +421,7 @@
       const r2Now = () => ring2El.offsetWidth / 2;
       /* 一级白条伸长量（与 CSS .px-orb-bar.act 的 padding 增量对应） */
       const BAR_EXT = 68;
-      const SAFE_TOP = 76, SAFE_BOTTOM = 20, SAFE_RIGHT = 20, ROW_H = 27;
+      const SAFE_TOP = 76, SAFE_BOTTOM = 20, SAFE_RIGHT = 20;
       const pad2 = n => String(n).padStart(2, '0');
       let anchor = null, barW = null;   /* 当前白条外端（hub 坐标），面板与折线据此落位 */
 
@@ -445,13 +446,15 @@
         /* 扫出动画只在首次打开播：钻取时重播 clip-path 会让面板瞬间不可点中，误触发 mouseleave 收起 */
         panel.classList.toggle('in', panel.hidden);
         panel.hidden = false;
+        document.body.classList.add('px-menu');   /* 首页右侧的今日人物让到后面 */
 
         /* 落位：x 固定在环外一列；行数按可用高度算，超出自动折栏 */
         const hub = orb.getBoundingClientRect();
         const vw = window.innerWidth, vh = window.innerHeight;
         const listEl = panel.querySelector('.px-panel-list');
         const headH = panel.querySelector('.px-panel-head').offsetHeight;
-        const maxRows = Math.max(4, Math.floor((vh - SAFE_TOP - SAFE_BOTTOM - headH - 24) / ROW_H));
+        const rowH = listEl.firstElementChild ? listEl.firstElementChild.offsetHeight : 27;   /* 行高随 --orb-fs */
+        const maxRows = Math.max(4, Math.floor((vh - SAFE_TOP - SAFE_BOTTOM - headH - 24) / rowH));
         const cols = Math.ceil(list.length / maxRows);
         listEl.style.setProperty('--rows', Math.ceil(list.length / cols));
         let x = anchor.colX;

@@ -230,7 +230,7 @@ body {
   background: var(--orb-bar-bg);
   color: var(--orb-bar-fg);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--orb-fs, 13px);
   font-weight: 700;
   letter-spacing: 3px;
   padding: 6px 14px 6px 12px;
@@ -247,7 +247,7 @@ body {
 }
 .px-orb-bar i {
   font-style: normal;
-  font-size: 9px;
+  font-size: .7em;
   opacity: .45;
   margin-right: 7px;
   letter-spacing: 0;
@@ -351,7 +351,13 @@ body {
 .px-die-cap { transition: opacity .3s ease; }
 
 /* 首页几何：圆环居左中、占满整页（正文板块在像素版桌面端不渲染） */
-body.px-home { --hubX: clamp(210px, 26vw, 460px); --hubY: 46vh; --dieD: clamp(130px, 13vw, 210px); }
+/* 菜单环半径 = 1.95 × 骰子，按宽、高两个方向取小：大屏随屏幕放大，矮屏不顶出页头 */
+body.px-home {
+  --hubX: clamp(210px, 26vw, 680px);
+  --hubY: calc(50vh + var(--header-height) / 2);
+  --dieD: clamp(120px, min(13vw, (100vh - var(--header-height) - 90px) * .25), 320px);
+  --orb-fs: clamp(13px, var(--dieD) * .065, 20px);
+}
 
 /* 收缩态几何（置于 px-home 之后，确保首页点词条收缩时也生效） */
 body.px-shut { --hubX: 64px; --hubY: calc(var(--header-height) + 30px); --dieD: 54px; }
@@ -426,7 +432,7 @@ body.px-shut .px-die .px-die-3d { animation: px-die-idle 8s linear infinite; }
   padding: 7px 12px;
   background: var(--orb-ink);
   color: var(--orb-panel-solid);
-  font-size: 13px;
+  font-size: var(--orb-fs, 13px);
   font-weight: 700;
   letter-spacing: 3px;
   white-space: nowrap;
@@ -457,11 +463,11 @@ body.px-shut .px-die .px-die-3d { animation: px-die-idle 8s linear infinite; }
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 132px;
-  height: 27px;
+  min-width: 10.2em;
+  height: 2.08em;
   padding: 0 10px 0 8px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--orb-fs, 13px);
   font-weight: 700;
   letter-spacing: 1.5px;
   color: var(--orb-item);
