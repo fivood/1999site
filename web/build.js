@@ -213,7 +213,7 @@ function buildCharGallery(file, root) {
   const portraitRank = (label) => {
     if (label === '洞悉_立绘' || label === '洞悉') return 0;
     if (label === '基础') return 1;
-    if (label === '初始') return 2;
+    if (label === '初始' || label === '剧情立绘') return 2;   // 剧情立绘：NPC 从客户端拼出的剧情人像
     if (label === '洞悉_L2D') return 3;
     return 4;
   };
@@ -922,7 +922,8 @@ function findCharPortraitUrl(charName) {
       pick(f => /^衣着_.*_立绘$/.test(f.replace(IMG_EXTS, '')), 'splash') ||
       pick(f => f.replace(IMG_EXTS, '') === `${charName}_基础`, 'poster') ||
       pick(f => f.replace(IMG_EXTS, '') === `${charName}_洞悉`, 'splash') ||
-      pick(f => f.replace(IMG_EXTS, '') === `${charName}_初始`, 'cutout');
+      pick(f => f.replace(IMG_EXTS, '') === `${charName}_初始`, 'cutout') ||
+      pick(f => f.replace(IMG_EXTS, '') === `${charName}_剧情立绘`, 'cutout');
     if (res) return res;
   }
   return null;

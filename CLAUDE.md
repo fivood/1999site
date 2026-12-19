@@ -21,7 +21,7 @@
 - raw/ 下的剧情与对白文本（目录表见 `web/official.js` 的 `TEXT_DIRS`）不进本仓库，备份在**私有仓库** `fivood/1999site-raw`（本地克隆 `G:\1999wiki-raw`）。
   入库新剧情后同步：`node web/raw-sync.js G:/1999wiki-raw`，再到克隆目录 commit + push。
 - build 时若 raw 文本存在，生成 `/official/<目录>/<文件>.html` 原文页与 `official/index.html` 目录，导航多一个「官方」分组；
-  词条按 front matter 的 `sources` / `raw_files` 解析出原文（区间写法 `X-01 ~ X-20`、`X-01..08`、相邻两项同前缀均可），
+  词条按 front matter 的 `sources` / `raw_files` 解析出原文（区间写法 `X-01 ~ X-20`、`X-01..08`、同前缀恰好两项且相邻均可；三项以上视为逐篇列举），
   页面顶部出现「原文对照」按钮，右侧抽屉 iframe 载入原文；剧情概要页正文里的原文代号与“第 N 节 / 间章·第 N 节”自动变成对照链接。
 - 未登录时不跳 Cloudflare 整页：`template.html` 的登录卡片（抽屉内 / 普通链接用 `<dialog>`）开小窗走 Access 登录，
   小窗回到本站 `/official/` 即自动关窗并继续。Access 登录页禁止 iframe 嵌入，整页自定义模板需付费版。

@@ -75,10 +75,11 @@ function makeResolver(list) {
   return function resolve(meta, slug) {
     let toks = [].concat(meta.raw_files || [], meta.sources || []).map(String);
     const out = [];
-    // 相邻两项同前缀（如 "15TH-01","15TH-21"）视为区间
+    const cnt = p => toks.filter(t => numTail(t)?.[0] === p).length;
+    // 同前缀恰好只有相邻两项（如 "15TH-01","15TH-21"）视为区间；三项以上是逐篇列举
     for (let i = 0; i < toks.length; i++) {
       const a = numTail(toks[i]), b = numTail(toks[i + 1] || '');
-      if (a && b && a[0] && a[0] === b[0] && byCode.has(toks[i]) && b[1] > a[1]) {
+      if (a && b && a[0] && a[0] === b[0] && cnt(a[0]) === 2 && byCode.has(toks[i]) && b[1] > a[1]) {
         out.push(...range(a[0], a[1], b[1])); i++; continue;
       }
       out.push(...one(toks[i]));
