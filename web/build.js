@@ -975,7 +975,7 @@ function generateHomeSide(files) {
   <div class="hs-cap"><div class="hs-k"></div><a class="hs-name"></a><p class="hs-q"></p></div>
   <div class="hs-new"><div class="hs-k">最近更新</div><ul>${recent.map(li).join('')}</ul></div>
 </aside>
-<script>
+<script data-cfasync="false">
 (function () {
   var P = ${JSON.stringify(people).replace(/</g, '\\u003c')};
   var d = new Date(), day = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);

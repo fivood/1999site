@@ -4,26 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{title}} — 1999剧情Wiki</title>
-  <!-- 双主题：pixel.css = 像素版（默认）；style.css = 经典版 -->
-  <link id="cssPixel" rel="stylesheet" href="{{root}}pixel.css">
-  <link id="cssClassic" rel="stylesheet" href="{{root}}style.css" disabled>
-  <!-- 圆环菜单两套主题共用（配色变量由上面两张表各自定义），须排在主题表之后 -->
-  <link rel="stylesheet" href="{{root}}orb.css">
   <!-- data-cfasync="false"：Cloudflare 的 Rocket Loader 会把所有脚本推迟到页面画出来以后才跑，
        这段必须赶在首绘之前，所以让它别碰（不然选了经典版的人会先看到一闪而过的像素版） -->
   <script data-cfasync="false">
-    /* 主题引导：首绘前按 localStorage 选择样式表，避免闪烁 */
+    /* 主题引导：按 localStorage 选样式表（pixel.css = 像素版，默认；style.css = 经典版）。
+       必须用 document.write 写出 <link>：写死 disabled 再由脚本启用的样式表不阻塞首绘，刷新时会闪一下裸页面 */
     (function () {
       var t = null;
       try { t = localStorage.getItem('wiki-theme'); } catch (e) {}
       var theme = (t === 'classic') ? 'classic' : 'pixel';
       document.documentElement.dataset.theme = theme;
-      document.getElementById('cssPixel').disabled = (theme !== 'pixel');
-      document.getElementById('cssClassic').disabled = (theme !== 'classic');
+      document.write('<link id="cssPixel" rel="stylesheet" href="{{root}}pixel.css"' + (theme === 'pixel' ? '>' : ' disabled>')
+        + '<link id="cssClassic" rel="stylesheet" href="{{root}}style.css"' + (theme === 'classic' ? '>' : ' disabled>'));
       /* 嵌在“原文对照”抽屉 iframe 里时隐藏站点外框 */
       if (window.self !== window.top) document.documentElement.classList.add('px-embed');
     })();
   </script>
+  <noscript><link rel="stylesheet" href="{{root}}pixel.css"></noscript>
+  <!-- 圆环菜单两套主题共用（配色变量由主题表各自定义），须排在主题表之后 -->
+  <link rel="stylesheet" href="{{root}}orb.css">
   <link rel="icon" type="image/svg+xml" href="{{root}}ui/favicon.svg">
   <link rel="apple-touch-icon" href="{{root}}ui/apple-touch-icon.png">
 </head>
@@ -97,12 +96,19 @@
     }
     themeSwitch.addEventListener('click', () => {
       const next = currentTheme() === 'pixel' ? 'classic' : 'pixel';
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem('wiki-theme', next); } catch (e) {}
-      document.getElementById('cssPixel').disabled = (next !== 'pixel');
-      document.getElementById('cssClassic').disabled = (next !== 'classic');
-      updateSwitchLabel();
-      window.dispatchEvent(new Event('wiki-theme-change'));
+      const on = document.getElementById(next === 'pixel' ? 'cssPixel' : 'cssClassic');
+      const off = document.getElementById(next === 'pixel' ? 'cssClassic' : 'cssPixel');
+      /* 新表到手后再撤旧表，避免中间露出裸页面 */
+      const swap = () => {
+        off.disabled = true;
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('wiki-theme', next); } catch (e) {}
+        updateSwitchLabel();
+        window.dispatchEvent(new Event('wiki-theme-change'));
+      };
+      on.onload = on.onerror = swap;   /* 谷歌字体 @import 失败时触发的是 error，表本身仍可用 */
+      on.disabled = false;
+      if (on.sheet) { on.onload = on.onerror = null; swap(); }
     });
     updateSwitchLabel();
 
