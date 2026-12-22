@@ -1,4 +1,5 @@
 ---
+name: wiki-ingest
 description: 把 raw/ 下的原始素材（角色档案、活动剧情、小径碎片）整理为 wiki/ 下符合既有模板的词条。适用于"新增了 X 的 raw 文件，帮我建词条"、"把 LPdF 的 raw 整合进活动概要"、"用新加的 UTTU 文化段补完 Y 角色词条"这类抽取-重组任务。任务边界清晰、风格遵循既有约定时优先选这个。
 model: sonnet
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell
@@ -32,5 +33,5 @@ tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell
 ## 何时该叫主进程帮忙（不要自己做）
 
 - 涉及**跨多个 raw 文件交叉核查**事实正误 → 让主进程升级到 `wiki-deep`
-- 涉及**塞梅尔维斯 × 瓦伦缇娜的 CP 描写** → 让主进程升级到 Opus 创作模式
+- 涉及**塞梅尔维斯 × 瓦伦缇娜的 CP 描写** → 让主进程交给 `wiki-deep`，或由 Opus 主会话直接写
 - 需要做**结构性的分类决策**（如"这个角色该放独立与其他还是组织"）→ 报告判断依据，让主进程确认
