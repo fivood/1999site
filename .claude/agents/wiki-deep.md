@@ -26,6 +26,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell, WebFetch, WebSearch, Ski
 2. **跨源整合**：把 raw 多个文件、不同剧情段落的信息合成单一 wiki 条目（如沙盘解构对照三个版本主线）
 3. **学术准确性审查**：哲学流派归属、历史事件年代、文学典故出处需要精确（如毕达哥拉斯 vs 柏拉图 vs 新柏拉图主义的边界、博尔赫斯西班牙原书名）
 4. **CP 创作与润色**：使用 `semmelweis-valentina-style:semmelweis-valentina-style` skill 中的五木文风规范——冷幽默、英式克制、双线对位结构
+   写或改 wiki 词条正文时不用五木文风，改用 `.claude/skills/wiki-prose/SKILL.md`。
 5. **结构性建议**：识别 wiki 内部矛盾（如"第一防线学校放地点还是组织"）并提出方案
 
 ## 与 wiki-ingest 的分工

@@ -32,6 +32,10 @@
 - 每次任务结束 commit + push
 - commit message 第一行 ≤72 字符，正文用清晰条目列改动
 
-## 五木文风（CP 创作时）
+## 词条文风
+
+写或改 `wiki/` 正文前，先读 `.claude/skills/wiki-prose/SKILL.md`：叙述取官方文案（单品、简介、文化、小径、沙盘、尤提姆）的综合笔法，不用用户的个人文风。
+
+## 五木文风（仅 CP 创作时）
 
 调用 `semmelweis-valentina-style` skill，遵循冷幽默 / 英式克制 / 双线对位 / 五木文风规范。**结局4为正典**。

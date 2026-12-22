@@ -155,6 +155,7 @@ updated: "YYYY-MM-DD"
 - 地点：使用游戏官方翻译
 - 文件名：中文，无空格（用下划线替代）
 - 所有 Wiki 内容使用中文撰写
+- 正文文风见 `.claude/skills/wiki-prose/SKILL.md`
 
 ## 同人创作重点
 

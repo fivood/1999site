@@ -11,8 +11,9 @@ tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell
 
 1. **读 raw 素材**：通常是 `raw/角色/X.md`、`raw/活动剧情/XXX-NN.md`、`raw/小径/X.md`、`raw/沙盘解构/X.md`
 2. **对照既有模板**：先看 `wiki/角色/独立与其他/告死鸟.md` 或类似已建好的同类条目作为格式参照
-3. **按模板生成 wiki 词条**：填入 YAML front-matter、章节标题、加粗的物件名、wiki 链接
-4. **运行 `node web/build.js` 验证**：确保无报错，inline 单品图片正确注入
+3. **读文风**：`.claude/skills/wiki-prose/SKILL.md`，正文照它写
+4. **按模板生成 wiki 词条**：填入 YAML front-matter、章节标题、加粗的物件名、wiki 链接
+5. **运行 `node web/build.js` 验证**：确保无报错，inline 单品图片正确注入
 
 ## 必须遵守的项目约定
 
