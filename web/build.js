@@ -512,6 +512,15 @@ function injectItemsTabs(html, inlineMap, rawItems) {
     const nextH2 = nextH2Re.exec(html);
     const sectionEnd = nextH2 ? nextH2.index : html.length;
 
+    // 部分立绘文件名只截了单品名的前几个字（满开期 → 满开期飘落的小樱）：
+    // 恰有一件单品以该 stem 开头时，也算匹配
+    for (const k of [...stripInlineMap.keys()]) {
+      const hits = rawItems.filter(i => i.name.startsWith(k));
+      if (k.length < 2 || hits.length !== 1 || stripInlineMap.has(hits[0].name)) continue;
+      stripInlineMap.set(hits[0].name, stripInlineMap.get(k));
+      labelCostume.set(hits[0].name, labelCostume.get(k));
+    }
+
     // 按时装归类 rawItems
     const groups = new Map(); // costume → items[]
     for (const item of rawItems) {
