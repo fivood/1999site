@@ -385,9 +385,14 @@ function injectInlineImages(html, inlineMap) {
 
     // 匹配 <strong>{label}…</strong>（精确开头），在其前面插入图片
     // 只注入一次（第一次出现），避免重复
-    const re = new RegExp(`(<strong>)(${esc}[^<]*</strong>)`);
+    const isUdimo = label === '尤提姆';
+    const re = new RegExp(`(<strong>)(${isUdimo ? '[“"]?' : ''}${esc}[^<]*</strong>)`);
+    // “尤提姆”单独成节时没有 strong，改插在该节首段开头
+    const reHead = new RegExp(`<h[2-4][^>]*>[“"]?${esc}.*?</h[2-4]>\\s*<(?:p|li|ul>\\s*<li)>`);
     if (re.test(html)) {
       html = html.replace(re, `${imgHtml}$1$2`);
+    } else if (isUdimo) {
+      html = html.replace(reHead, `$&${imgHtml}`);
     }
   }
   return html;

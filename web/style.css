@@ -1565,7 +1565,7 @@ article pre code { background: none; padding: 0; color: var(--text); border: non
   flex-shrink: 0;
 }
 .item-inline-img:hover { opacity: 0.88; }
-article li:has(.item-inline-img) { overflow: hidden; }
+article :is(li, p):has(> .item-inline-img) { overflow: hidden; }
 
 /* 单品卡片（像夹在信封里的收藏图鉴卡片） */
 .items-tab-group .item-cards {

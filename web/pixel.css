@@ -1162,7 +1162,7 @@ article pre code { background: none; padding: 0; color: var(--text); }
   display: block;
   flex-shrink: 0;
 }
-article li:has(.item-inline-img) { overflow: hidden; }
+article :is(li, p):has(> .item-inline-img) { overflow: hidden; }
 
 .items-tab-group .item-cards { display: grid; gap: 12px; margin-top: 10px; }
 .item-card {
