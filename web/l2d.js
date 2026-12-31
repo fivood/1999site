@@ -9,7 +9,7 @@
   let app = null, model = null, hidden = new Set(), fitScale = 1, seq = 0;
 
   /* 拼音动作名 → 中文；这里没有的先用导出时给的译名，再没有就保留拼音 */
-  const CN = Object.fromEntries((`idle默认 chaoxiao嘲笑 gaoao高傲 haixiu害羞 biyanxiao闭眼笑 moai摸头 yuyue愉悦 ganga尴尬 shengqi生气 nanguo难过 kaixin开心 chijing惊讶 jingya惊讶 biyan闭眼 pingjing平静 yansu严肃 daxiao大笑 xingfen兴奋 chensi沉思 chaofeng嘲讽 renzhen认真 sashuang飒爽 sisuo瑟缩 buxie不屑 yanwu烟雾 duijing对镜 woquan握拳 pifeng披风 baoxiong抱胸
+  const CN = Object.fromEntries((`idle默认 balei芭蕾 zhandou战斗 hudun护盾 chaoxiao嘲笑 gaoao高傲 haixiu害羞 biyanxiao闭眼笑 moai摸头 yuyue愉悦 ganga尴尬 shengqi生气 nanguo难过 kaixin开心 chijing惊讶 jingya惊讶 biyan闭眼 pingjing平静 yansu严肃 daxiao大笑 xingfen兴奋 chensi沉思 chaofeng嘲讽 renzhen认真 sashuang飒爽 sisuo瑟缩 buxie不屑 yanwu烟雾 duijing对镜 woquan握拳 pifeng披风 baoxiong抱胸
     weixiao微笑 yihuo疑惑 deyi得意 haoqi好奇 liaofa撩发 shenshou伸手 liulei流泪 jinzhang紧张 zixin自信 zhaoji着急 shiwang失望 wuzui捂嘴 jiaxiao假笑 bushuang不爽 jingkong惊恐 yangtou仰头 fangsong放松 shiluo失落 hejiu喝酒 huangzhang慌张 waitou歪头 huanghu恍惚 guancha观察 beishou背手 baishou摆手 lengjing冷静 huainian怀念 lengmo冷漠 fadai发呆 changge唱歌 naotou挠头 naobozi挠脖子 qidao祈祷 buyue不悦 xingli行礼 tongku痛苦 chenmo沉默 xuruo虚弱 mangran茫然 kuxiao苦笑 lengxiao冷笑 huaixiao坏笑 chiyi迟疑 haqian哈欠 dahaqian打哈欠 wenhou问候 moxiaba摸下巴 sajiao撒娇 taitou抬头 ditou低头 yiwai意外 zhenjing震惊 wuyu无语 kongju恐惧 jushou举手 wunai无奈 guzhang鼓掌 anfu安抚 shangxin伤心 jilu记录 zhayan眨眼 taozui陶醉 yanjiang演讲 sinian思念 xiyue喜悦 zhize指责 qianxun谦逊 yincha饮茶`
     ).split(/\s+/).map(x => x.match(/^([a-z]+)(.+)$/).slice(1)));
   const cn = k => { const m = k.match(/^([a-z]+)(\d*)$/); return m && CN[m[1]] && CN[m[1]] + (m[2] && ' ' + m[2]); };
