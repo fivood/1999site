@@ -1297,3 +1297,27 @@ html[data-theme="pixel"].px-embed article { background: transparent; border: non
   .np-grid,
   .newspaper[data-tmpl="1"] .np-grid { grid-template-columns: 1fr; }
 }
+
+/* === L2D 预览页与词条入口（按钮沿用 .ofc-open） === */
+.l2d-entry { margin: 14px 0 0; text-align: center; }
+.l2d-entry a { display: inline-block; text-decoration: none; }
+.l2d { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 20px; align-items: start; }
+.l2d-stage { position: relative; height: clamp(420px, 74vh, 860px); overflow: hidden; background: radial-gradient(circle at 50% 42%, #2b2b31 0%, #121215 78%); border: 1px solid var(--border); }
+.l2d-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+.l2d-stage canvas:active { cursor: grabbing; }
+.l2d-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 86%; text-align: center; padding: 12px 20px; background: var(--bg-panel); border: 1px solid var(--border); color: var(--gold-bright); }
+.l2d-msg .l2d-btn { margin-top: 10px; }
+.l2d-panel { max-height: clamp(420px, 74vh, 860px); overflow-y: auto; font-family: var(--font-serif); }
+.l2d-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.l2d-btns[hidden] { display: none; }
+.l2d-panel summary { cursor: pointer; margin-bottom: 8px; font-size: 13.5px; letter-spacing: 1px; color: var(--text-head); }
+.l2d-btn { font-family: inherit; font-size: 12.5px; line-height: 1.6; padding: 4px 10px; cursor: pointer; color: var(--text-dim); background: transparent; border: 1px solid var(--border); }
+.l2d-btn:hover { color: var(--text-head); background: var(--bg-hover); }
+.l2d-btn[aria-pressed="true"] { color: #110d0a; background: var(--gold); border-color: var(--gold); }
+.l2d-hint { margin-top: 14px; text-align: center; font-size: 12.5px; color: var(--text-dim); }
+@media (max-width: 900px) {
+  .l2d { grid-template-columns: minmax(0, 1fr); }
+  .l2d-stage { height: 62vh; min-height: 340px; }
+  .l2d-panel { max-height: none; }
+  .l2d-btn { padding: 7px 12px; }
+}

@@ -259,6 +259,7 @@ function buildCharGallery(file, root) {
       });
       stageHtml += '</div>';
     }
+    if (L2D.has(charName)) stageHtml += `<p class="l2d-entry"><a class="ofc-open" href="${root}l2d/${encodeURIComponent(charName)}.html">L2D 动态预览</a></p>`;
     stageHtml += '</div>';
   }
 
@@ -695,6 +696,62 @@ const indexFile = files.find(f => f.slug === 'index');
 if (indexFile) indexFile.url = 'contents.html';
 
 const slugSet = new Set(files.map(f => f.slug));
+
+/* ── L2D 预览：角色 ↔ 模型对照在 l2d.json（已逐个核实）；模型与渲染库是解包素材，不进本仓库，
+   放 raw/L2D/{lib,models}（可用 L2D_SRC 指向本地导出目录 live2d_web）。没有素材时不生成入口和预览页 ── */
+const L2D_SRC = process.env.L2D_SRC || path.join(RAW_DIR, 'L2D');
+const L2D = scanL2d();
+function scanL2d() {
+  const byChar = new Map(), dir = path.join(L2D_SRC, 'models');
+  if (!fs.existsSync(dir)) return byChar;
+  const list = JSON.parse(fs.readFileSync(path.join(__dirname, 'l2d.json'), 'utf-8'));
+  for (const key of fs.readdirSync(dir)) if (!list.some(m => m.key === key)) console.warn(`⚠ L2D：模型 ${key} 未登记在 l2d.json，跳过`);
+  for (const m of list) {
+    const file = files.find(f => f.slug.startsWith('角色/') && f.name === m.char);
+    if (!file || !fs.existsSync(path.join(dir, m.key, 'model3.json'))) { console.warn(`⚠ L2D：${m.char}（${m.key}）缺词条或模型文件，跳过`); continue; }
+    const size = ['', 'textures'].flatMap(d => fs.readdirSync(path.join(dir, m.key, d)).map(f => path.join(dir, m.key, d, f)))
+      .filter(f => /\.(moc3|png)$/.test(f)).reduce((n, f) => n + fs.statSync(f).size, 0);
+    if (!byChar.has(m.char)) byChar.set(m.char, { file, models: [] });
+    byChar.get(m.char).models.push({ key: m.key, skin: m.skin, mb: Math.ceil(size / 1048576) });
+  }
+  return byChar;
+}
+
+function buildL2dPages() {
+  const assets = path.join(DIST_DIR, 'assets', 'l2d'), pages = path.join(DIST_DIR, 'l2d');
+  for (const d of [assets, pages]) fs.rmSync(d, { recursive: true, force: true, maxRetries: 5 });   // Windows 上目录偶尔被占用
+  if (!L2D.size) { console.log('   L2D 预览：未找到模型素材，跳过'); return; }
+  fs.cpSync(path.join(L2D_SRC, 'lib'), path.join(assets, 'lib'), { recursive: true });
+  ensureDir(pages);
+  const box = (kind, title, open) => `<details${open ? ' open' : ''}><summary>${title}</summary><div class="l2d-btns" data-box="${kind}"></div></details>`;
+  const btn = (act, text) => `<button type="button" class="l2d-btn" data-act="${act}">${text}</button>`;
+  for (const [name, { file, models }] of L2D) {
+    for (const m of models) fs.cpSync(path.join(L2D_SRC, 'models', m.key), path.join(assets, m.key), { recursive: true });
+    const url = `l2d/${name}.html`, back = `../${file.url}`;
+    const body = `<h1>${escapeHtml(name)} · L2D 预览</h1>
+<div class="l2d" id="l2d" data-base="../assets/l2d/" data-models="${escapeHtml(JSON.stringify(models))}">
+  <div class="l2d-stage"><canvas aria-label="${escapeHtml(name)} L2D 模型"></canvas><div class="l2d-msg" role="status">正在加载……</div></div>
+  <div class="l2d-panel">
+    <div class="l2d-btns l2d-skins" role="group" aria-label="衣着"></div>
+    <div class="l2d-btns">${btn('idle', '待机')}${btn('random', '随机动作')}${btn('noexpr', '重置表情')}${btn('in', '放大')}${btn('out', '缩小')}${btn('fit', '复位')}</div>
+    ${box('expr', '表情（可叠加在动作上）', true)}${box('body', '身体动作', true)}${box('face', '表情动作', false)}
+  </div>
+</div>
+<p class="l2d-hint">移动指针：视线跟随 · 点击角色：随机动作 · 鼠标拖动与滚轮：平移、缩放</p>
+<noscript><p>L2D 预览需要启用 JavaScript。</p></noscript>
+<script src="../l2d.js"></script>`;
+    const crumbs = `<div class="breadcrumbs"><a href="../index.html">首页</a><span>/</span><a href="${back}">${escapeHtml(name)}</a><span>/</span>L2D 预览</div>`;
+    fs.writeFileSync(path.join(DIST_DIR, url), template
+      .replace(/\{\{title\}\}/g, escapeHtml(`${name} · L2D 预览`))
+      .replace(/\{\{root\}\}/g, '../')
+      .replace(/\{\{bodyclass\}\}/g, 'px-shut px-enter')
+      .replace(/\{\{nav\}\}/g, () => buildNav(url))
+      .replace(/\{\{breadcrumbs\}\}/g, () => crumbs)
+      .replace(/\{\{content\}\}/g, () => body), 'utf-8');
+  }
+  fs.copyFileSync(path.join(__dirname, 'l2d.js'), path.join(DIST_DIR, 'l2d.js'));
+  console.log(`   L2D 预览：${L2D.size} 个角色`);
+}
 
 /* ── 构建导航树（支持两级子分组） ── */
 function buildNav(currentUrl) {
@@ -1335,6 +1392,7 @@ async function buildAll() {
   }
   await flushImgJobs();
   buildStorm();
+  buildL2dPages();
 
   console.log(`✅ 构建完成：${files.length} 个页面 → ${DIST_DIR}`);
   console.log(`   搜索索引：${searchDocs.length} 条；剧情导出：${loreDocs.length} 篇`);
