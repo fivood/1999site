@@ -189,6 +189,9 @@ Are you here to confirm this APPLe's expiration date? Don't worry!
 青春期，没错，这会令所有成年人——和年长的苹果感到苦恼，这是正常现象。
 无论是你，维尔汀小姐，还是船长，成长带来自豪，也会带来担忧……我还是再来一杯好了。
 
+# 尤提姆 Udimo
+（仅有图与类别，无介绍文字。官方英文角色卡：PLANT）
+
 # 生日签到 Birthday
 1月4日
 1：在这一天，APPLe作为一颗成熟的果实呱呱落地。
