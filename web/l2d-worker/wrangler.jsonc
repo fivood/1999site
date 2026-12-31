@@ -1,0 +1,9 @@
+{
+  "name": "l2d",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "l2d.fivood.com", "custom_domain": true }],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "1999-l2d" }]
+}

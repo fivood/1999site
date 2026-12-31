@@ -9,16 +9,15 @@
   let app = null, model = null, hidden = new Set(), fitScale = 1, seq = 0;
 
   /* 拼音动作名 → 中文；这里没有的先用导出时给的译名，再没有就保留拼音 */
-  const CN = { idle: '默认', chaoxiao: '嘲笑', gaoao: '高傲', haixiu: '害羞', haixiu2: '害羞 2', biyanxiao: '闭眼笑',
-    moai: '摸头', yuyue: '愉悦', ganga: '尴尬', shengqi: '生气', shengqi2: '生气 2', nanguo: '难过', nanguo1: '难过 1',
-    kaixin: '开心', chijing: '惊讶', biyan: '闭眼', pingjing: '平静', yansu: '严肃', daxiao: '大笑', xingfen: '兴奋',
-    chensi: '沉思', chaofeng: '嘲讽', renzhen: '认真', sashuang: '飒爽', sisuo: '瑟缩', buxie: '不屑', yanwu: '烟雾',
-    duijing: '对镜', woquan: '握拳', pifeng: '披风', baoxiong: '抱胸' };
+  const CN = Object.fromEntries((`idle默认 chaoxiao嘲笑 gaoao高傲 haixiu害羞 biyanxiao闭眼笑 moai摸头 yuyue愉悦 ganga尴尬 shengqi生气 nanguo难过 kaixin开心 chijing惊讶 jingya惊讶 biyan闭眼 pingjing平静 yansu严肃 daxiao大笑 xingfen兴奋 chensi沉思 chaofeng嘲讽 renzhen认真 sashuang飒爽 sisuo瑟缩 buxie不屑 yanwu烟雾 duijing对镜 woquan握拳 pifeng披风 baoxiong抱胸
+    weixiao微笑 yihuo疑惑 deyi得意 haoqi好奇 liaofa撩发 shenshou伸手 liulei流泪 jinzhang紧张 zixin自信 zhaoji着急 shiwang失望 wuzui捂嘴 jiaxiao假笑 bushuang不爽 jingkong惊恐 yangtou仰头 fangsong放松 shiluo失落 hejiu喝酒 huangzhang慌张 waitou歪头 huanghu恍惚 guancha观察 beishou背手 baishou摆手 lengjing冷静 huainian怀念 lengmo冷漠 fadai发呆 changge唱歌 naotou挠头 naobozi挠脖子 qidao祈祷 buyue不悦 xingli行礼 tongku痛苦 chenmo沉默 xuruo虚弱 mangran茫然 kuxiao苦笑 lengxiao冷笑 huaixiao坏笑 chiyi迟疑 haqian哈欠 dahaqian打哈欠 wenhou问候 moxiaba摸下巴 sajiao撒娇 taitou抬头 ditou低头 yiwai意外 zhenjing震惊 wuyu无语 kongju恐惧 jushou举手 wunai无奈 guzhang鼓掌 anfu安抚 shangxin伤心 jilu记录 zhayan眨眼 taozui陶醉 yanjiang演讲 sinian思念 xiyue喜悦 zhize指责 qianxun谦逊 yincha饮茶`
+    ).split(/\s+/).map(x => x.match(/^([a-z]+)(.+)$/).slice(1)));
+  const cn = k => { const m = k.match(/^([a-z]+)(\d*)$/); return m && CN[m[1]] && CN[m[1]] + (m[2] && ' ' + m[2]); };
   function labels(items) {
     const seen = {};
     return items.map(it => {
       const stem = it.name.replace(/^[bte]_/, ''), key = stem.replace(/_bizui$/, '');
-      let t = CN[key] || (it.label && !/^[bte]_/.test(it.label) ? it.label : key);
+      let t = cn(key) || (it.label && !/^[bte]_/.test(it.label) ? it.label : key);
       if (key !== stem) t += '（闭嘴）';
       seen[t] = (seen[t] || 0) + 1;
       return seen[t] > 1 ? `${t} ${seen[t]}` : t;
@@ -35,7 +34,7 @@
   }
   const script = src => new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('渲染库加载失败：' + src)); };
+    s.src = src; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('渲染库加载失败：' + src)); };
     document.head.appendChild(s);
   });
   const json = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); };
@@ -115,13 +114,18 @@
     ['expr', 'body', 'face'].forEach(k => $(`[data-box=${k}]`).replaceChildren());
     try {
       await boot();
-      const [cfg, meta] = await Promise.all([json(dir + 'viewer_config.json'), json(dir + 'motions_meta.json')]);
-      const next = await PIXI.live2d.Live2DModel.from(dir + 'model3.json', { autoInteract: false, motionPreload: 'NONE' });
+      const { model3, files, meta, hide } = await json(dir + 'data.json');
+      /* 动作与表情都打包在 data.json 里，播放到时再转成 blob 地址交给播放器 */
+      const settings = new PIXI.live2d.Cubism4ModelSettings({ ...model3, url: dir + 'model3.json' });
+      const resolve = settings.resolveURL.bind(settings), blobs = {};
+      settings.resolveURL = f => files[f] ? (blobs[f] ||= URL.createObjectURL(new Blob([JSON.stringify(files[f])]))) : resolve(f);
+      const next = await PIXI.live2d.Live2DModel.from(settings, { autoInteract: false, motionPreload: 'NONE' });
+      next.once('destroy', () => Object.values(blobs).forEach(u => URL.revokeObjectURL(u)));
       if (my !== seq) { next.destroy({ children: true, texture: true, baseTexture: true }); return; }
       const im = next.internalModel, mm = im.motionManager;
 
       /* 骨骼追踪用的辅助网格（bone*）不是美术部件，每帧绘制前置为透明 */
-      hidden = new Set(cfg.hideDrawableIndices || []);
+      hidden = new Set(hide || []);
       const opacity = im.coreModel._model.drawables.opacities, draw = im.draw.bind(im);
       im.draw = gl => { hidden.forEach(i => { opacity[i] = 0; }); draw(gl); };
 
