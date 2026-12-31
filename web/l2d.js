@@ -164,10 +164,9 @@
     in: () => zoom(1.25), out: () => zoom(0.8), fit,
   };
   root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](); });
-  if (MODELS.length < 2) $('.l2d-skins').hidden = true;
   $('.l2d-skins').replaceChildren(...MODELS.map((m, i) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'l2d-btn'; b.textContent = m.skin; b.onclick = () => show(i);
+    b.type = 'button'; b.className = 'l2d-btn'; b.textContent = m.skin; b.onclick = () => { history.replaceState(null, '', '?skin=' + encodeURIComponent(m.skin)); show(i); };
     return b;
   }));
 
@@ -192,5 +191,5 @@
   view.addEventListener('dblclick', fit);
   view.addEventListener('wheel', e => { if (model) { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0012), ...at(e)); } }, { passive: false });
 
-  show(0);
+  show(Math.max(0, MODELS.findIndex(m => m.skin === new URLSearchParams(location.search).get('skin'))));
 })();

@@ -233,16 +233,22 @@ function buildCharGallery(file, root) {
   const slides = [];
   const sortedPortraits = [...portraits].sort((a, b) => portraitRank(a.label) - portraitRank(b.label));
   for (const x of sortedPortraits) {
-    slides.push({ url: x.url, label: prettyLabel(x.label), kind: kindOfPortrait(x.label) });
+    slides.push({ url: x.url, label: prettyLabel(x.label), kind: kindOfPortrait(x.label), skin: x.label });
   }
   for (const name of costumePortraitList) {
     const arts = costumeArts[name] || {};
-    if (arts.portrait) slides.push({ url: arts.portrait.url, label: name, kind: 'splash' });
-    if (arts.L2D) slides.push({ url: arts.L2D.url, label: `${name} · L2D`, kind: 'cutout' });
+    if (arts.portrait) slides.push({ url: arts.portrait.url, label: name, kind: 'splash', skin: name });
+    if (arts.L2D) slides.push({ url: arts.L2D.url, label: `${name} · L2D`, kind: 'cutout', skin: name });
   }
   for (const m of misc) {
     slides.push({ url: m.url, label: m.label, kind: 'poster' });
   }
+
+  // L2D 入口跟着时装走：只放在有对应模型的那一套的面板里
+  const l2dSkins = (L2D.get(charName)?.models || []).map(m => m.skin);
+  for (const s of l2dSkins) if (!slides.some(x => x.skin === s)) console.warn(`⚠ L2D：${charName}“${s}”没有同名立绘，词条上不会出现入口`);
+  const l2dEntry = (skin) => l2dSkins.includes(skin)
+    ? `<p class="l2d-entry"><a class="ofc-open" href="${root}l2d/${encodeURIComponent(charName)}.html?skin=${encodeURIComponent(skin)}">L2D 动态预览</a></p>` : '';
 
   let stageHtml = '';
   if (slides.length > 0) {
@@ -250,7 +256,7 @@ function buildCharGallery(file, root) {
     slides.forEach((s, i) => {
       stageHtml += `<div class="gallery-panel${i === 0 ? ' active' : ''}">`
         + `<figure class="dossier-fig kind-${s.kind}">${imgTag(s.url, s.label, '')}`
-        + `<figcaption>${escapeHtml(s.label)}</figcaption></figure></div>`;
+        + `<figcaption>${escapeHtml(s.label)}</figcaption></figure>${l2dEntry(s.skin)}</div>`;
     });
     if (slides.length > 1) {
       stageHtml += '<div class="gallery-tabs dossier-tabs" role="tablist">';
@@ -259,7 +265,6 @@ function buildCharGallery(file, root) {
       });
       stageHtml += '</div>';
     }
-    if (L2D.has(charName)) stageHtml += `<p class="l2d-entry"><a class="ofc-open" href="${root}l2d/${encodeURIComponent(charName)}.html">L2D 动态预览</a></p>`;
     stageHtml += '</div>';
   }
 
